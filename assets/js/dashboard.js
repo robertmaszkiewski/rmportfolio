@@ -10,15 +10,15 @@
   Chart.defaults.color = "#4b5874";
   Chart.defaults.plugins.legend.display = false;
 
-  var gbp0 = function (v) { return "£" + Math.round(v).toLocaleString(); };
+  var gbp0 = function (v) { return gbp(num(Math.round(v))); };
   var gbpM = function (v) { return "£" + (v / 1e6).toFixed(2) + "m"; };
 
   /* ---------- i18n: wykresy musza mowic tym samym jezykiem co tekst obok ---------- */
   var LANG = (document.body || document.documentElement).classList.contains("lang-pl") ? "pl" : "en";
   var STR = {
-    en: { pctRevenue: "% of revenue", cohort: "Cohort", seg: {} },
+    en: { pctRevenue: "% of revenue", customers: "customers", cohort: "Cohort", seg: {} },
     pl: {
-      pctRevenue: "% przychodu", cohort: "Kohorta",
+      pctRevenue: "% przychodu", customers: "klientów", cohort: "Kohorta",
       seg: {
         "Champions": "Najlepsi klienci",
         "Loyal": "Lojalni",
@@ -32,6 +32,27 @@
   function T() { return STR[LANG]; }
   /* Nazwy produktow i krajow zostaja w oryginale — to dane zrodlowe, nie etykiety UI. */
   function tSeg(x) { return T().seg[x] || x; }
+  /* Liczby tez mowia jezykiem strony, nie przegladarki: po polsku przecinek dziesietny,
+     "mln" / "tys." zamiast "m" / "k" i znak funta po liczbie. */
+  function num(v, d) {
+    if (d != null) v = Number(v.toFixed(d));   // zaokragla toFixed, jak dotad: te same cyfry w obu jezykach
+    return v.toLocaleString(LANG === "pl" ? "pl-PL" : "en-GB",
+      d == null ? { maximumFractionDigits: 20 } : { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function gbp(s, unit) {
+    if (LANG !== "pl") return "£" + s + (unit || "");
+    return s + (unit === "m" ? " mln" : unit === "k" ? " tys." : "") + " £";
+  }
+  /* Os pozioma z kwotami. Po polsku jednostka ("mln £") idzie do tytulu osi, a przy kreskach zostaja same liczby:
+     "200 tys. £" przy kazdej kresce nie miesci sie na telefonie. Po angielsku bez zmian ("£200k"). */
+  function gbpAxisX(unit, d) {
+    var div = unit === "m" ? 1e6 : 1e3;
+    return {
+      grid: { color: GRID }, beginAtZero: true,
+      title: { display: LANG === "pl", text: gbp("", unit).trim() },
+      ticks: { callback: function (v) { return LANG === "pl" ? num(v / div, d) : gbp(num(v / div, d), unit); } }
+    };
+  }
 
   function baseOpts(extra) {
     return Object.assign({
@@ -62,7 +83,7 @@
         plugins: { tooltip: { callbacks: { label: function (c) { return gbp0(c.parsed.y); } } } },
         scales: {
           x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
-          y: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return "£" + (v / 1e6).toFixed(1) + "m"; } } }
+          y: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return gbp(num(v / 1e6, 1), "m"); } } }
         }
       })
     });
@@ -78,7 +99,7 @@
         indexAxis: "y",
         plugins: { tooltip: { callbacks: { label: function (c) { return gbp0(c.parsed.x); } } } },
         scales: {
-          x: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return "£" + (v / 1e3) + "k"; } } },
+          x: gbpAxisX("k"),
           y: { grid: { display: false }, ticks: { font: { size: 10 } } }
         }
       })
@@ -95,7 +116,7 @@
         indexAxis: "y",
         plugins: { tooltip: { callbacks: { label: function (c) { return gbp0(c.parsed.x); } } } },
         scales: {
-          x: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return "£" + (v / 1e6).toFixed(1) + "m"; } } },
+          x: gbpAxisX("m", 1),
           y: { grid: { display: false } }
         }
       })
@@ -116,9 +137,9 @@
       options: baseOpts({
         indexAxis: "y",
         plugins: { tooltip: { callbacks: { label: function (c) {
-          var s = seg[c.dataIndex]; return gbp0(s.revenue) + "  ·  " + s.customers.toLocaleString() + " customers  ·  " + s.share + "%"; } } } },
+          var s = seg[c.dataIndex]; return gbp0(s.revenue) + "  ·  " + num(s.customers) + " " + T().customers + "  ·  " + num(s.share) + "%"; } } } },
         scales: {
-          x: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return "£" + (v / 1e6).toFixed(1) + "m"; } } },
+          x: gbpAxisX("m", 1),
           y: { grid: { display: false }, ticks: { font: { size: 10 } } }
         }
       })
@@ -136,10 +157,10 @@
         }]
       },
       options: baseOpts({
-        plugins: { tooltip: { callbacks: { label: function (c) { return c.parsed.y + "% of revenue"; } } } },
+        plugins: { tooltip: { callbacks: { label: function (c) { return num(c.parsed.y) + T().pctRevenue; } } } },
         scales: {
           x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
-          y: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return v + "%"; } } }
+          y: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return num(v) + "%"; } } }
         }
       })
     });

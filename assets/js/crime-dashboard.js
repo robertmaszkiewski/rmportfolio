@@ -11,12 +11,16 @@
     Chart.defaults.color = "#4b5874";
     Chart.defaults.plugins.legend.display = false;
   }
-  var k = function (v) { return Math.round(v).toLocaleString(); };
+  var k = function (v) { return num(Math.round(v)); };
   /* ---------- i18n: wykresy musza mowic tym samym jezykiem co tekst obok ---------- */
   var LANG = (document.body || document.documentElement).classList.contains("lang-pl") ? "pl" : "en";
   var STR = {
     en: {
       per1000: "per 1,000 residents",
+      thousand: "1,000", mln: "M", tys: "k", axisMln: "", axisPrice: "",
+      crimes: "crimes", offences: "offences", na: "n/a", noData: "no data",
+      legendTitle: "Crimes / 1,000:", cityNote: "City of London ≈ 607 (resident-pop artifact)",
+      priceBands: ["<£200k", "£200–275k", "£275–350k", "£350–450k", "£450–600k", "£600k+"],
       medianPrice: "Median house price",
       crimeRate: "Crime per 1,000 residents",
       london: "London boroughs", rest: "Rest of England & Wales",
@@ -25,6 +29,10 @@
     },
     pl: {
       per1000: "na 1000 mieszkańców",
+      thousand: "1000", mln: " mln", tys: " tys.", axisMln: "mln przestępstw", axisPrice: " (tys. £)",
+      crimes: "przestępstw", offences: "przestępstw", na: "b.d.", noData: "brak danych",
+      legendTitle: "Przestępstwa / 1000:", cityNote: "City of London ≈ 607 (artefakt liczby mieszkańców)",
+      priceBands: ["<200 tys. £", "200–275 tys. £", "275–350 tys. £", "350–450 tys. £", "450–600 tys. £", "600+ tys. £"],
       medianPrice: "Mediana ceny domu",
       crimeRate: "Przestępstwa na 1000 mieszkańców",
       london: "Dzielnice Londynu", rest: "Reszta Anglii i Walii",
@@ -60,6 +68,26 @@
   /* Nazwy jednostek policji zostaja po angielsku — to nazwy wlasne. */
   function tGroup(g) { return T().group[g] || g; }
   function tOutcome(o) { return T().outcome[o] || o; }
+  /* Liczby tez mowia jezykiem strony, nie przegladarki: po polsku przecinek dziesietny,
+     "mln" / "tys." zamiast "M" / "k" i znak funta po liczbie. */
+  function num(v, d) {
+    if (d != null) v = Number(v.toFixed(d));   // zaokragla toFixed, jak dotad: te same cyfry w obu jezykach
+    return v.toLocaleString(LANG === "pl" ? "pl-PL" : "en-GB",
+      d == null ? { maximumFractionDigits: 20 } : { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function gbpK(v) { return LANG === "pl" ? num(v) + " tys. £" : "£" + v + "k"; }
+  /* Os pozioma w milionach. Po polsku jednostka idzie do tytulu osi, a przy kreskach zostaja same liczby:
+     "2,0 mln" przy kazdej kresce nie miesci sie na telefonie. Po angielsku bez zmian ("2.0M"). */
+  function mlnAxisX() {
+    return {
+      grid: { color: GRID }, beginAtZero: true,
+      title: { display: LANG === "pl", text: T().axisMln },
+      ticks: { callback: function (v) { return num(v / 1e6, 1) + (LANG === "pl" ? "" : T().mln); } }
+    };
+  }
+  /* Legendy map sa zwyklym HTML-em: buduje je funkcja, ktora wolamy znowu po zmianie jezyka. */
+  var LEGENDS = [];
+  function legend(build) { LEGENDS.push(build); build(); }
 
   function baseOpts(extra) {
     return Object.assign({
@@ -81,11 +109,10 @@
     function style(f) { return { fillColor: getColor(f.properties.rate), weight: 1, color: "#ffffff", fillOpacity: 0.88 }; }
     function onEach(f, lyr) {
       var p = f.properties;
-      var rate = (p.rate == null) ? "n/a" : p.rate.toFixed(1);
-      lyr.bindTooltip(
-        '<div class="map-tip">' + p.PFA23NM + '<br><span>' + rate + ' / 1,000 · ' + (p.crimes ? k(p.crimes) : "—") + ' crimes</span></div>',
-        { sticky: true }
-      );
+      lyr.bindTooltip(function () {
+        var rate = (p.rate == null) ? T().na : num(p.rate, 1);
+        return '<div class="map-tip">' + p.PFA23NM + '<br><span>' + rate + ' / ' + T().thousand + ' · ' + (p.crimes ? k(p.crimes) : "—") + ' ' + T().crimes + '</span></div>';
+      }, { sticky: true });
       lyr.on({
         mouseover: function (e) { e.target.setStyle({ weight: 2.5, color: "#16335c", fillOpacity: 1 }); e.target.bringToFront(); },
         mouseout: function (e) { layer.resetStyle(e.target); }
@@ -96,13 +123,13 @@
 
     // legend
     var leg = document.getElementById("mapLegend");
-    if (leg) {
+    if (leg) legend(function () {
       var labels = ["<60", "60–70", "70–80", "80–90", "90–100", "100–120", "120+"];
-      var html = '<strong style="color:var(--ink)">Crimes / 1,000:</strong>';
+      var html = '<strong style="color:var(--ink)">' + T().legendTitle + '</strong>';
       for (var i = 0; i < SCALE.length; i++) html += '<span><i style="background:' + SCALE[i] + '"></i>' + labels[i] + '</span>';
-      html += '<span style="color:var(--red)"><i style="background:#16335c"></i>City of London ≈ 607 (resident-pop artifact)</span>';
+      html += '<span style="color:var(--red)"><i style="background:#16335c"></i>' + T().cityNote + '</span>';
       leg.innerHTML = html;
-    }
+    });
   }
 
   function renderCharts() {
@@ -112,6 +139,7 @@
       var ex = el && Chart.getChart ? Chart.getChart(el) : null;
       if (ex) ex.destroy();
     });
+    Chart.defaults.locale = LANG === "pl" ? "pl-PL" : "en-GB";   // osie bez wlasnej funkcji formatuje Chart.js
     /* ---------------- CHARTS ---------------- */
     // Where: top 12 forces by rate
     if (document.getElementById("chRate")) {
@@ -128,7 +156,7 @@
         },
         options: baseOpts({
           indexAxis: "y",
-          plugins: { tooltip: { callbacks: { label: function (c) { var r = top[c.dataIndex]; return r.rate.toFixed(1) + " / 1,000  ·  " + k(r.crimes) + " crimes"; } } } },
+          plugins: { tooltip: { callbacks: { label: function (c) { var r = top[c.dataIndex]; return num(r.rate, 1) + " / " + T().thousand + "  ·  " + k(r.crimes) + " " + T().crimes; } } } },
           scales: { x: { grid: { color: GRID }, beginAtZero: true, title: { display: true, text: T().per1000 } }, y: { grid: { display: false }, ticks: { font: { size: 10 } } } }
         })
       });
@@ -142,8 +170,8 @@
         data: { labels: g.map(function (r) { return tGroup(r.group); }), datasets: [{ data: g.map(function (r) { return r.crimes; }), backgroundColor: NAVY, borderRadius: 4 }] },
         options: baseOpts({
           indexAxis: "y",
-          plugins: { tooltip: { callbacks: { label: function (c) { var r = g[c.dataIndex]; return k(r.crimes) + "  ·  " + r.share + "%"; } } } },
-          scales: { x: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return (v / 1e6).toFixed(1) + "M"; } } }, y: { grid: { display: false }, ticks: { font: { size: 10 } } } }
+          plugins: { tooltip: { callbacks: { label: function (c) { var r = g[c.dataIndex]; return k(r.crimes) + "  ·  " + num(r.share) + "%"; } } } },
+          scales: { x: mlnAxisX(), y: { grid: { display: false }, ticks: { font: { size: 10 } } } }
         })
       });
     }
@@ -157,8 +185,8 @@
           datasets: [{ data: D.trend_by_year.map(function (r) { return r.crimes; }), borderColor: BLUE, backgroundColor: "rgba(47,109,176,.14)", fill: true, tension: .3, pointRadius: 3, pointHoverRadius: 6, borderWidth: 2.5 }]
         },
         options: baseOpts({
-          plugins: { tooltip: { callbacks: { label: function (c) { return k(c.parsed.y) + " offences"; } } } },
-          scales: { x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45, font: { size: 10 } } }, y: { grid: { color: GRID }, ticks: { callback: function (v) { return (v / 1e6).toFixed(0) + "M"; } } } }
+          plugins: { tooltip: { callbacks: { label: function (c) { return k(c.parsed.y) + " " + T().offences; } } } },
+          scales: { x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45, font: { size: 10 } } }, y: { grid: { color: GRID }, ticks: { callback: function (v) { return num(v / 1e6, 0) + T().mln; } } } }
         })
       });
     }
@@ -172,8 +200,8 @@
           datasets: [{ data: D.shoplifting_by_year.map(function (r) { return r.crimes; }), borderColor: RED, backgroundColor: "rgba(192,57,43,.12)", fill: true, tension: .3, pointRadius: 3, pointHoverRadius: 6, borderWidth: 2.5 }]
         },
         options: baseOpts({
-          plugins: { tooltip: { callbacks: { label: function (c) { return k(c.parsed.y) + " offences"; } } } },
-          scales: { x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45, font: { size: 10 } } }, y: { grid: { color: GRID }, ticks: { callback: function (v) { return (v / 1e3).toFixed(0) + "k"; } } } }
+          plugins: { tooltip: { callbacks: { label: function (c) { return k(c.parsed.y) + " " + T().offences; } } } },
+          scales: { x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45, font: { size: 10 } } }, y: { grid: { color: GRID }, ticks: { callback: function (v) { return num(v / 1e3, 0) + T().tys; } } } }
         })
       });
     }
@@ -189,8 +217,8 @@
         },
         options: baseOpts({
           indexAxis: "y",
-          plugins: { tooltip: { callbacks: { title: function (c) { return o[c[0].dataIndex].outcome; }, label: function (c) { var r = o[c.dataIndex]; return k(r.count) + "  ·  " + r.share + "%"; } } } },
-          scales: { x: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return (v / 1e6).toFixed(1) + "M"; } } }, y: { grid: { display: false }, ticks: { font: { size: 9 } } } }
+          plugins: { tooltip: { callbacks: { title: function (c) { return o[c[0].dataIndex].outcome; }, label: function (c) { var r = o[c.dataIndex]; return k(r.count) + "  ·  " + num(r.share) + "%"; } } } },
+          scales: { x: mlnAxisX(), y: { grid: { display: false }, ticks: { font: { size: 9 } } } }
         })
       });
     }
@@ -203,8 +231,8 @@
         data: { labels: cg.map(function (r) { return tGroup(r.group); }), datasets: [{ data: cg.map(function (r) { return r.rate; }), backgroundColor: BLUE, borderRadius: 4 }] },
         options: baseOpts({
           indexAxis: "y",
-          plugins: { tooltip: { callbacks: { label: function (c) { return c.parsed.x + " " + T().chargePct; } } } },
-          scales: { x: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return v + "%"; } } }, y: { grid: { display: false }, ticks: { font: { size: 10 } } } }
+          plugins: { tooltip: { callbacks: { label: function (c) { return num(c.parsed.x) + " " + T().chargePct; } } } },
+          scales: { x: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return num(v) + "%"; } } }, y: { grid: { display: false }, ticks: { font: { size: 10 } } } }
         })
       });
     }
@@ -222,10 +250,10 @@
           responsive: true, maintainAspectRatio: false,
           plugins: {
             legend: { display: true, position: "top", labels: { usePointStyle: true, boxWidth: 8 } },
-            tooltip: { callbacks: { label: function (c) { return c.raw.lad + ": £" + Math.round(c.raw.x / 1000) + "k · " + c.raw.y + "/1,000"; } } }
+            tooltip: { callbacks: { label: function (c) { return c.raw.lad + ": " + gbpK(Math.round(c.raw.x / 1000)) + " · " + num(c.raw.y) + "/" + T().thousand; } } }
           },
           scales: {
-            x: { title: { display: true, text: T().medianPrice }, ticks: { callback: function (v) { return "£" + (v / 1000) + "k"; } }, grid: { color: GRID } },
+            x: { title: { display: true, text: T().medianPrice + T().axisPrice }, ticks: { callback: function (v) { return LANG === "pl" ? num(v / 1000) : gbpK(v / 1000); } }, grid: { color: GRID } },
             y: { title: { display: true, text: T().crimeRate }, beginAtZero: true, grid: { color: GRID } }
           }
         }
@@ -240,21 +268,22 @@
     function col(v) { if (v == null) return "#e6ebf2"; for (var i = 0; i < bins.length; i++) if (v < bins[i]) return scale[i]; return scale[scale.length - 1]; }
     var layer = L.geoJSON(window.LAD_GEO, {
       style: function (f) { return { fillColor: col(f.properties[field]), weight: 0.3, color: "#fff", fillOpacity: 0.9 }; },
-      onEachFeature: function (f, l) { var p = f.properties; l.bindTooltip('<div class="map-tip">' + p.name + '<br><span>' + (p.rate == null ? "no data" : (p.rate + "/1,000 · £" + Math.round(p.price / 1000) + "k")) + '</span></div>', { sticky: true }); }
+      onEachFeature: function (f, l) { var p = f.properties; l.bindTooltip(function () { return '<div class="map-tip">' + p.name + '<br><span>' + (p.rate == null ? T().noData : (num(p.rate) + "/" + T().thousand + " · " + gbpK(Math.round(p.price / 1000)))) + '</span></div>'; }, { sticky: true }); }
     }).addTo(map);
     try { map.fitBounds(layer.getBounds(), { padding: [6, 6] }); } catch (e) { }
     var leg = document.getElementById(legId);
-    if (leg) { var h = ""; for (var i = 0; i < scale.length; i++) h += '<span><i style="background:' + scale[i] + '"></i>' + labels[i] + '</span>'; leg.innerHTML = h; }
+    if (leg) legend(function () { var lab = labels(), h = ""; for (var i = 0; i < scale.length; i++) h += '<span><i style="background:' + scale[i] + '"></i>' + lab[i] + '</span>'; leg.innerHTML = h; });
   }
   var SC_CRIME = ["#eef4fb", "#cfe0f2", "#9fc0e2", "#6f9fd0", "#447cbb", "#16335c"];
   var SC_PRICE = ["#eaf5f0", "#c7e7d8", "#9ad4bd", "#67bd9d", "#3f9e7f", "#155c47"];
-  ladChoropleth("ladCrimeMap", "ladCrimeLegend", "rate", [30, 50, 70, 90, 120], SC_CRIME, ["<30", "30–50", "50–70", "70–90", "90–120", "120+"]);
-  ladChoropleth("ladPriceMap", "ladPriceLegend", "price", [200000, 275000, 350000, 450000, 600000], SC_PRICE, ["<£200k", "£200–275k", "£275–350k", "£350–450k", "£450–600k", "£600k+"]);
+  ladChoropleth("ladCrimeMap", "ladCrimeLegend", "rate", [30, 50, 70, 90, 120], SC_CRIME, function () { return ["<30", "30–50", "50–70", "70–90", "90–120", "120+"]; });
+  ladChoropleth("ladPriceMap", "ladPriceLegend", "price", [200000, 275000, 350000, 450000, 600000], SC_PRICE, function () { return T().priceBands; });
   /* lang.js wola ten hook -> przerysowujemy wykresy w nowym jezyku (bez przeladowania) */
   window.setCrimeLang = function (l) {
     var next = (l === "pl") ? "pl" : "en";
     if (next === LANG) return;
     LANG = next;
     renderCharts();
+    LEGENDS.forEach(function (build) { build(); });
   };
 })();

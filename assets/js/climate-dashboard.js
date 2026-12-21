@@ -68,6 +68,11 @@
     };
     return Object.assign(s, extra || {});
   }
+  /* Liczby w dymkach mowia jezykiem strony, nie przegladarki (po polsku przecinek dziesietny). */
+  function num(v, d) {
+    v = Number(v.toFixed(d));   // zaokragla toFixed, jak dotad: te same cyfry w obu jezykach
+    return v.toLocaleString(LANG === "pl" ? "pl-PL" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
   function legendTop() {
     return { display: true, position: "top", labels: { usePointStyle: true, boxWidth: 8, padding: 14 } };
   }
@@ -75,6 +80,7 @@
   /* ---------- builders ---------- */
   function build() {
     var T = STR[LANG];
+    Chart.defaults.locale = LANG === "pl" ? "pl-PL" : "en-GB";   // osie i domyslne dymki formatuje Chart.js
 
     /* 1 — global anomaly 1850–2025 */
     (function () {
@@ -124,7 +130,7 @@
             borderRadius: 4 }] },
         options: { indexAxis: "y", responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false },
-            tooltip: { callbacks: { label: function (c) { return "+" + c.parsed.x.toFixed(2) + " " + T.decade; } } } },
+            tooltip: { callbacks: { label: function (c) { return "+" + num(c.parsed.x, 2) + " " + T.decade; } } } },
           scales: axes(T, T.perDecade, null, { y: { grid: { display: false } } }) }
       });
     })();
@@ -140,7 +146,7 @@
         options: { responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false },
             tooltip: { callbacks: { label: function (c) {
-              var p = c.raw; return p.name + ": " + p.y.toFixed(2) + " " + T.decade + " @ " + Math.round(p.x) + "°"; } } } },
+              var p = c.raw; return p.name + ": " + num(p.y, 2) + " " + T.decade + " @ " + Math.round(p.x) + "°"; } } } },
           scales: axes(T, T.absLat, T.perDecade, { x: { grid: { color: GRID }, type: "linear" } }) }
       });
     })();
@@ -154,7 +160,7 @@
             backgroundColor: [RED, BLUE], borderRadius: 6, barPercentage: 0.6 }] },
         options: { responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false },
-            tooltip: { callbacks: { label: function (c) { return "+" + c.parsed.y.toFixed(2) + " " + T.decade; } } } },
+            tooltip: { callbacks: { label: function (c) { return "+" + num(c.parsed.y, 2) + " " + T.decade; } } } },
           scales: axes(T, null, T.perDecade, { y: { grid: { color: GRID }, beginAtZero: true } }) }
       });
     })();

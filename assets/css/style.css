@@ -103,6 +103,7 @@ section{padding:64px 0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:8px 0 8px}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
 .kpi .v{font-size:1.7rem;font-weight:800;letter-spacing:-.02em}
+.kpi .v small{font-size:.6em;letter-spacing:0}
 .kpi .l{font-size:.82rem;color:var(--muted);margin-top:2px}
 .kpi.good .v{color:var(--green-d)} .kpi.bad .v{color:var(--red)}
 
