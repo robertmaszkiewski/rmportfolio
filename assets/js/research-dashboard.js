@@ -145,7 +145,8 @@
       if (el.hasAttribute("data-y")) { el.textContent = String(v); continue; }      /* a year: no thousands separator */
       if (el.hasAttribute("data-a")) v = Math.abs(v);
       var d = el.getAttribute("data-d");
-      el.textContent = fmt(v, d === null ? null : +d, el.closest(".lang-pl") ? "pl" : "en", el.hasAttribute("data-s"));
+      /* the paragraph or span the number sits in decides; <body> carries lang-pl too in the Polish view, so it must not count */
+      el.textContent = fmt(v, d === null ? null : +d, el.closest(".lang-pl:not(body)") ? "pl" : "en", el.hasAttribute("data-s"));
     }
   }
 
