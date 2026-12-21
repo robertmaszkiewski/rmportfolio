@@ -506,7 +506,7 @@
   function buildCorr() {
     function one(id, rows) {
       mk(id, { type: "bar",
-        data: { labels: rows.map(function (r) { return T.tg[r[0]]; }), datasets: [
+        data: { labels: rows.map(function (r) { return T.tg[r[0]].split(", "); }), datasets: [      /* two lines, so a phone does not cut the long names */
           { label: T.rLevels, data: rows.map(function (r) { return r[4]; }), backgroundColor: RED, borderRadius: 3 },
           { label: T.rDetr, data: rows.map(function (r) { return r[5]; }), backgroundColor: BLUE, borderRadius: 3 },
           { label: T.rDiff, data: rows.map(function (r) { return r[6]; }), backgroundColor: AMBER, borderRadius: 3 }
