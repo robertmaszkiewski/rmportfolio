@@ -39,7 +39,8 @@
       scatterY: "Change in deaths, women 20–34 (2012→2022, %)",
       oroY: "Deaths per 100,000 (age-standardised)",
       oroHpv: "HPV-linked sites (tongue base, tonsil, oropharynx)",
-      oroOther: "Rest of the head & neck block (tobacco, alcohol)"
+      oroOther: "Rest of the head & neck block (tobacco, alcohol)",
+      per100k: " / 100k"
     },
     pl: {
       asrY: "Zgony na 100 tys. (standaryzowane wiekiem)",
@@ -67,7 +68,8 @@
       scatterY: "Zmiana zgonów, kobiety 20–34 (2012→2022, %)",
       oroY: "Zgony na 100 tys. (standaryzowane wiekiem)",
       oroHpv: "Podmiejsca HPV-zależne (nasada języka, migdałek, gardło środkowe)",
-      oroOther: "Reszta bloku głowa–szyja (tytoń, alkohol)"
+      oroOther: "Reszta bloku głowa–szyja (tytoń, alkohol)",
+      per100k: " / 100 tys."
     }
   };
 
@@ -428,7 +430,7 @@
       },
       options: {
         indexAxis: "y", responsive: true, maintainAspectRatio: false,
-        plugins: { tooltip: { callbacks: { label: function (c) { return c.raw + "%"; } } } },
+        plugins: { tooltip: { callbacks: { label: function (c) { return fmt(c.raw) + "%"; } } } },
         scales: axes(T().under45X, null, { x: { grid: { color: GRID }, beginAtZero: true } })
       }
     });
@@ -487,7 +489,7 @@
       },
       options: {
         indexAxis: "y", responsive: true, maintainAspectRatio: false,
-        plugins: { tooltip: { callbacks: { label: function (c) { return c.raw + "%"; } } } },
+        plugins: { tooltip: { callbacks: { label: function (c) { return fmt(c.raw) + "%"; } } } },
         scales: axes(T().typeX, null, { x: { grid: { color: GRID }, beginAtZero: true } })
       }
     });
@@ -508,7 +510,7 @@
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { tooltip: { callbacks: { label: function (c) { return c.raw + "%"; } } } },
+        plugins: { tooltip: { callbacks: { label: function (c) { return fmt(c.raw) + "%"; } } } },
         scales: axes(null, T().infertY, { y: { beginAtZero: false } })
       }
     });
@@ -584,7 +586,7 @@
       options: {
         indexAxis: "y", responsive: true, maintainAspectRatio: false,
         plugins: { tooltip: { callbacks: {
-          label: function (c) { return c.raw + " / 100k (" + rows[c.dataIndex].year + ")"; } } } },
+          label: function (c) { return fmt(c.raw) + T().per100k + " (" + rows[c.dataIndex].year + ")"; } } } },
         scales: axes(T().wideY, null, { x: { grid: { color: GRID }, beginAtZero: true } })
       }
     });
@@ -614,7 +616,7 @@
         plugins: { tooltip: { callbacks: { label: function (c) {
           var p = P.scatter[c.datasetIndex];
           var cu = P.catchup[p.iso];
-          return [c.dataset.label + ": " + c.parsed.x + "% → " + c.parsed.y + "%",
+          return [c.dataset.label + ": " + fmt(c.parsed.x) + "% → " + fmt(c.parsed.y) + "%",
                   (cu.has ? (lang === "pl" ? "kampania nadrabiająca: " : "catch-up: ") + cu.cohorts
                           : (lang === "pl" ? "bez kampanii nadrabiającej" : "no catch-up campaign"))]; } } } },
         scales: axes(T().scatterX, T().scatterY, {
@@ -658,6 +660,7 @@
 
   function renderAll() {
     destroy();
+    Chart.defaults.locale = lang === "pl" ? "pl-PL" : "en-GB";   // osie i zwykle dymki formatuje Chart.js: jezyk strony, nie przegladarki
     divergeChart(); crudeChart(); trendChart(); rankChart(); ageChart(); futureChart();
     hpvCovChart(); youngChart(); fertChart(); typeChart(); infertChart(); cervYoungChart();
     wideChart(); scatterChart(); oroChart();
