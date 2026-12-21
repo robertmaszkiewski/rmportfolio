@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forests, carbon, ice and net zero — what the raw data shows | Robert Maszkiewski</title>
+<meta name="description" content="Case study: where emitted carbon goes, what logging and planting do to CO₂ and local temperature, sea ice, ice sheets and sea level on the same time axis as the temperature record, and what net-zero targets have delivered. Ten hypotheses tested on raw public data, 1807–2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .chart-wrap{height:320px}
+  .tall .chart-wrap{height:480px}
+  .tl-stack{display:grid;gap:10px}
+  .tl-stack .panel{padding:14px 18px 10px}
+  .tl-stack .chart-wrap{height:170px}
+  .tl-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}
+  .tl-head h3{font-size:1rem;margin:0}
+  .tl-head .sub{margin:0;font-size:.84rem;color:var(--muted)}
+  .tl-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 14px}
+  .src{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:999px;white-space:nowrap;display:inline-block}
+  .src.m{background:#e8f1fb;color:#1c4f8a}
+  .src.s{background:#efeafb;color:#4a3690}
+  .src.r{background:#fdf3e0;color:#7d5207}
+  .src.o{background:#f0f2f7;color:#4f5a72}
+  .panel .src{margin-bottom:8px}
+  .how{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.9rem;color:var(--ink-soft)}
+  .how p{margin:0 0 7px}
+  .how b{color:var(--ink)}
+  .classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+  .classes div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.9rem;color:var(--ink-soft)}
+  .table-scroll{overflow-x:auto}
+  .rtable{width:100%;border-collapse:collapse;font-size:.9rem}
+  .rtable th,.rtable td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  .rtable th:first-child{text-align:left;white-space:normal;min-width:170px}
+  .rtable thead th{color:var(--muted);font-weight:600;font-size:.8rem}
+  .rtable tbody th{font-weight:600;color:var(--ink)}
+  .rtable th span,.rtable td span{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+  .rtable td.na{color:var(--muted)}
+  .verdict{display:inline-block;margin-top:4px;font-weight:700;color:var(--ink)}
+  .srclist{columns:2;column-gap:34px;font-size:.88rem;color:var(--ink-soft);padding-left:18px;max-width:980px}
+  .srclist li{margin-bottom:6px;break-inside:avoid}
+  @media (max-width:760px){.srclist{columns:1}.tall .chart-wrap{height:520px}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="container">
+    <a class="brand" href="../index.html">Robert&nbsp;<span>Maszkiewski</span></a>
+    <div class="nav-links">
+      <a href="../index.html#cases"><span class="lang-en">Case studies</span><span class="lang-pl">Projekty</span></a>
+      <a class="hide-sm" href="../index.html#about"><span class="lang-en">About</span><span class="lang-pl">O mnie</span></a>
+      <span class="seg lang-seg" role="group" aria-label="Language">
+        <button id="langEn" class="active" onclick="setLang('en')">EN</button>
+        <button id="langPl" onclick="setLang('pl')">PL</button>
+      </span>
+      <a class="nav-cta" href="https://github.com/robertmaszkiewski/climate-analysis/tree/main/research" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="cs-hero">
+  <div class="container">
+    <a class="back" href="climate.html">← <span class="lang-en">Part one: the temperature record</span><span class="lang-pl">Część pierwsza: zapis temperatury</span></a>
+    <h1 style="margin-top:14px">
+      <span class="lang-en">Forests, carbon, ice and net zero — what the raw data shows</span>
+      <span class="lang-pl">Lasy, węgiel, lód i net zero — co pokazują surowe dane</span>
+    </h1>
+    <p class="lede">
+      <span class="lang-en">Part one measured how fast the surface warms. This part follows the carbon: where the CO₂ we emit goes, what logging and planting do to it and to local temperature, what sea ice, ice sheets and sea level did over the same years, and what net-zero targets have delivered so far. Each claim is treated as a hypothesis and stated together with the result that would refute it.</span>
+      <span class="lang-pl">Część pierwsza zmierzyła, jak szybko ociepla się powierzchnia Ziemi. Ta idzie śladem węgla: dokąd trafia emitowany CO₂, co robią z nim i z lokalną temperaturą wycinka i sadzenie drzew, co w tych samych latach działo się z lodem morskim, lądolodami i poziomem mórz, i co do tej pory dały cele net zero. Każda teza jest hipotezą, podaną razem z wynikiem, który by ją obalił.</span>
+    </p>
+    <div class="cs-meta">
+      <span><b><span class="lang-en">Tools:</span><span class="lang-pl">Narzędzia:</span></b> Python (pandas, numpy, scipy) · Chart.js</span>
+      <span><b><span class="lang-en">Data:</span><span class="lang-pl">Dane:</span></b> NOAA · Scripps · FAO · Global Forest Watch · NSIDC · PSMSL · GFZ · Met Office</span>
+      <span><b><span class="lang-en">Period:</span><span class="lang-pl">Okres:</span></b> 1807–2026</span>
+      <span><b><span class="lang-en">Links:</span><span class="lang-pl">Linki:</span></b> <a href="https://github.com/robertmaszkiewski/climate-analysis/tree/main/research" target="_blank" rel="noopener"><span class="lang-en">GitHub (code, numbers, provenance)</span><span class="lang-pl">GitHub (kod, liczby, pochodzenie danych)</span></a></span>
+    </div>
+    <div class="callout" style="max-width:860px">
+      <span class="lang-en"><strong>First pass (December 2026): working results before review.</strong> The charts and the measured figures in the text are filled in from one generated file, built by the published scripts from downloaded source files. Years, thresholds and conversion constants are typed by hand. Open questions are listed at the end.</span>
+      <span class="lang-pl"><strong>Pierwsze przejście (grudzień 2026): wyniki robocze przed recenzją.</strong> Wykresy i liczby pomiarowe w tekście są wypełniane z jednego wygenerowanego pliku, zbudowanego opublikowanymi skryptami z pobranych plików źródłowych. Lata, progi i stałe przeliczeniowe są wpisane ręcznie. Otwarte pytania są wypisane na końcu.</span>
+    </div>
+  </div>
+</header>
+
+<!-- 1 · QUESTION AND RULES -->
+<section class="section-soft">
+  <div class="container">
+    <span class="phase">1 · <span class="lang-en">Question and rules</span><span class="lang-pl">Pytanie i zasady</span></span>
+    <h2><span class="lang-en">If trees take up CO₂, what goes wrong?</span><span class="lang-pl">Skoro drzewa pochłaniają CO₂, to co idzie nie tak?</span></h2>
+    <p class="muted" style="max-width:800px">
+      <span class="lang-en">The starting idea: there are enough trees to deal with our CO₂, and wood built into a house keeps its carbon while burned wood gives it back. So why do CO₂ and temperature keep rising? To answer without leaning on anyone's summary, the work follows five rules.</span>
+      <span class="lang-pl">Punkt wyjścia: drzew jest dość, żeby poradzić sobie z naszym CO₂, a drewno wbudowane w dom zatrzymuje węgiel, podczas gdy spalone go oddaje. Dlaczego więc CO₂ i temperatura rosną? Żeby odpowiedzieć bez opierania się na cudzych streszczeniach, praca trzyma się pięciu zasad.</span>
+    </p>
+    <ol class="steps" style="max-width:860px;margin-top:16px">
+      <li><span class="n">1</span><div><span class="lang-en"><strong>Raw files only.</strong> Every file is downloaded by a script that records its address, date, size and checksum.</span><span class="lang-pl"><strong>Tylko surowe pliki.</strong> Każdy plik pobiera skrypt, który zapisuje jego adres, datę, rozmiar i sumę kontrolną.</span></div></li>
+      <li><span class="n">2</span><div><span class="lang-en"><strong>Every chart says what kind of evidence it is.</strong> A thermometer reading and a model output are not the same thing, so each chart carries a label.</span><span class="lang-pl"><strong>Każdy wykres mówi, jakim jest dowodem.</strong> Odczyt termometru i wynik modelu to nie to samo, więc każdy wykres ma etykietę.</span></div></li>
+      <li><span class="n">3</span><div><span class="lang-en"><strong>No chosen time window.</strong> Where a trend depends on the start year, every start year is shown.</span><span class="lang-pl"><strong>Żadnego wybranego okna czasu.</strong> Gdzie trend zależy od roku startowego, pokazany jest każdy rok startowy.</span></div></li>
+      <li><span class="n">4</span><div><span class="lang-en"><strong>Two rising lines always correlate.</strong> Each correlation is shown three ways, next to a deliberately meaningless control.</span><span class="lang-pl"><strong>Dwie rosnące linie zawsze korelują.</strong> Każda korelacja jest pokazana na trzy sposoby, obok celowo bezsensownej zmiennej kontrolnej.</span></div></li>
+      <li><span class="n">5</span><div><span class="lang-en"><strong>Numbers from papers are claims to test, not results.</strong> A ready-made scientific product is labelled as someone's processing, not as raw data.</span><span class="lang-pl"><strong>Liczby z publikacji to tezy do sprawdzenia, nie wyniki.</strong> Gotowy produkt naukowy jest oznaczony jako czyjeś opracowanie, nie jako surowe dane.</span></div></li>
+    </ol>
+    <div class="classes">
+      <div><span class="src m"><span class="lang-en">measured</span><span class="lang-pl">pomiar</span></span><br><span class="lang-en">An instrument at a place: thermometers, flasks of air, air trapped in ice, tide gauges.</span><span class="lang-pl">Przyrząd w konkretnym miejscu: termometry, próbki powietrza, powietrze uwięzione w lodzie, mareografy.</span></div>
+      <div><span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span><br><span class="lang-en">Measured from orbit. Needs processing and, for ice sheets, one modelled correction.</span><span class="lang-pl">Pomiar z orbity. Wymaga przetworzenia, a dla lądolodów jednej poprawki z modelu.</span></div>
+      <div><span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span><br><span class="lang-en">Figures that governments file: fuel burned, forest area, wood harvested.</span><span class="lang-pl">Liczby zgłaszane przez państwa: spalone paliwa, powierzchnia lasów, pozyskane drewno.</span></div>
+      <div><span class="src o"><span class="lang-en">modelled / derived</span><span class="lang-pl">model / opracowanie</span></span><br><span class="lang-en">Computed by other authors from data and assumptions: land-use emissions, reanalysis, causes of forest loss.</span><span class="lang-pl">Wyliczone przez innych autorów z danych i założeń: emisje z użytkowania ziemi, reanaliza, przyczyny utraty lasu.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · ONE TIME AXIS -->
+<section id="timeline">
+  <div class="container">
+    <span class="phase">2 · <span class="lang-en">The same years as temperature</span><span class="lang-pl">Te same lata co temperatura</span></span>
+    <h2><span class="lang-en">Everything on one time axis</span><span class="lang-pl">Wszystko na jednej osi lat</span></h2>
+    <p class="muted" style="max-width:820px">
+      <span class="lang-en">Temperature is measured since 1850. Most other records start much later, and the grey part of each panel is a finding in itself: the continuous satellite record of sea ice starts in 1979, no satellite could weigh the ice sheets before 2002, and the comparable FAO series of forest area starts in 1990. Only CO₂, emissions and a handful of harbours reach as far back as the thermometers.</span>
+      <span class="lang-pl">Temperaturę mierzy się od 1850 roku. Większość pozostałych zapisów zaczyna się dużo później, a szara część każdego panelu sama jest wynikiem: ciągły zapis satelitarny lodu morskiego zaczyna się w 1979, przed 2002 żaden satelita nie mógł ważyć lądolodów, a porównywalna seria FAO dla powierzchni lasów zaczyna się w 1990. Tak daleko jak termometry sięgają tylko CO₂, emisje i garść portów.</span>
+    </p>
+    <div class="tl-controls">
+      <span class="muted" style="font-size:.9rem"><span class="lang-en">Show from:</span><span class="lang-pl">Pokaż od:</span></span>
+      <span class="seg" role="group" aria-label="Start year">
+        <button id="tlBtn-1850" class="active" onclick="setTimelineStart(1850)">1850</button>
+        <button id="tlBtn-1959" onclick="setTimelineStart(1959)">1959</button>
+        <button id="tlBtn-1979" onclick="setTimelineStart(1979)">1979</button>
+        <button id="tlBtn-2000" onclick="setTimelineStart(2000)">2000</button>
+      </span>
+    </div>
+
+    <div class="tl-stack">
+      <div class="panel">
+        <div class="tl-head"><span class="src m"><span class="lang-en">measured</span><span class="lang-pl">pomiar</span></span><h3><span class="lang-en">Global temperature</span><span class="lang-pl">Temperatura globalna</span></h3><span class="sub"><span class="lang-en">Thermometers on land and at sea (HadCRUT5), against the 1850–1900 mean. 2024: <b data-n="temp_2024" data-d="2" data-s></b> °C.</span><span class="lang-pl">Termometry na lądzie i morzu (HadCRUT5), względem średniej 1850–1900. Rok 2024: <b data-n="temp_2024" data-d="2" data-s></b> °C.</span></span></div>
+        <div class="chart-wrap"><canvas id="tlTemp"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="tl-head"><span class="src m"><span class="lang-en">measured</span><span class="lang-pl">pomiar</span></span><h3><span class="lang-en">CO₂ in the air</span><span class="lang-pl">CO₂ w powietrzu</span></h3><span class="sub"><span class="lang-en">Dots: air bubbles in Law Dome ice, Antarctica. Line: Mauna Loa observatory since 1959. About <b data-n="co2_1850" data-d="0"></b> ppm around 1850, <b data-n="co2_2025" data-d="0"></b> ppm in 2025.</span><span class="lang-pl">Kropki: pęcherzyki powietrza w lodzie Law Dome na Antarktydzie. Linia: obserwatorium Mauna Loa od 1959. Około <b data-n="co2_1850" data-d="0"></b> ppm w okolicach 1850, <b data-n="co2_2025" data-d="0"></b> ppm w 2025.</span></span></div>
+        <div class="chart-wrap"><canvas id="tlCo2"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="tl-head"><span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span><span class="src o"><span class="lang-en">modelled</span><span class="lang-pl">model</span></span><h3><span class="lang-en">CO₂ emissions</span><span class="lang-pl">Emisje CO₂</span></h3><span class="sub"><span class="lang-en">Fossil fuels from energy statistics: <b data-n="fossil_1850" data-d="2"></b> GtC in 1850, <b data-n="fossil_2025" data-d="1"></b> in 2025. The dashed line (land-use change) is a model estimate.</span><span class="lang-pl">Paliwa kopalne ze statystyk energii: <b data-n="fossil_1850" data-d="2"></b> GtC w 1850, <b data-n="fossil_2025" data-d="1"></b> w 2025. Linia przerywana (zmiana użytkowania ziemi) to szacunek z modelu.</span></span></div>
+        <div class="chart-wrap"><canvas id="tlEmis"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="tl-head"><span class="src m"><span class="lang-en">measured</span><span class="lang-pl">pomiar</span></span><span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span><h3><span class="lang-en">Sea level</span><span class="lang-pl">Poziom mórz</span></h3><span class="sub"><span class="lang-en">Thin lines: six harbours, each against its own 1993–2012 mean. Thick line: satellites, the whole ocean, since 1993. The one falling line is Stockholm, where the land is rising.</span><span class="lang-pl">Cienkie linie: sześć portów, każdy względem własnej średniej 1993–2012. Gruba linia: satelity, cały ocean, od 1993. Jedyna opadająca linia to Sztokholm, gdzie podnosi się ląd.</span></span></div>
+        <div class="chart-wrap"><canvas id="tlSea"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="tl-head"><span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span><h3><span class="lang-en">Sea ice at its yearly minimum</span><span class="lang-pl">Lód morski w rocznym minimum</span></h3><span class="sub"><span class="lang-en">Arctic in September, Antarctic in February. Satellites only since 1979.</span><span class="lang-pl">Arktyka we wrześniu, Antarktyka w lutym. Satelity dopiero od 1979.</span></span></div>
+        <div class="chart-wrap"><canvas id="tlIce"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="tl-head"><span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span><h3><span class="lang-en">Ice sheets on land</span><span class="lang-pl">Lądolody</span></h3><span class="sub"><span class="lang-en">Mass change weighed from orbit since 2002. The break in 2017–2018 is the gap between two satellite missions.</span><span class="lang-pl">Zmiana masy ważona z orbity od 2002. Przerwa w latach 2017–2018 to luka między dwiema misjami satelitarnymi.</span></span></div>
+        <div class="chart-wrap"><canvas id="tlSheets"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="tl-head"><span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span><h3><span class="lang-en">Forest area</span><span class="lang-pl">Powierzchnia lasów</span></h3><span class="sub"><span class="lang-en">Six figures reported by governments to FAO since 1990: <b data-n="forest_1990" data-d="0"></b> → <b data-n="forest_2025" data-d="0"></b> million ha.</span><span class="lang-pl">Sześć liczb zgłoszonych przez państwa do FAO od 1990: <b data-n="forest_1990" data-d="0"></b> → <b data-n="forest_2025" data-d="0"></b> mln ha.</span></span></div>
+        <div class="chart-wrap"><canvas id="tlForest"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="tl-head"><span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span><h3><span class="lang-en">Tree-cover loss</span><span class="lang-pl">Utrata koron drzew</span></h3><span class="sub"><span class="lang-en">Canopy that disappeared each year, seen by Landsat since 2001. Includes fire and harvest that grows back.</span><span class="lang-pl">Korony drzew, które znikły w danym roku, widziane przez Landsat od 2001. Obejmuje pożary i zręby, które odrastają.</span></span></div>
+        <div class="chart-wrap"><canvas id="tlLoss"></canvas></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:22px">
+      <h3><span class="lang-en">Change over the same window</span><span class="lang-pl">Zmiana w tym samym oknie czasu</span></h3>
+      <div class="sub"><span class="lang-en">Each cell compares the mean of the first five years of the window with the mean of the last five years of data. A dash means the record does not reach that far back.</span><span class="lang-pl">Każda komórka porównuje średnią z pierwszych pięciu lat okna ze średnią z ostatnich pięciu lat danych. Kreska oznacza, że zapis nie sięga tak daleko.</span></div>
+      <div class="table-scroll"><table class="rtable" id="winTable"></table></div>
+      <div class="how">
+        <p class="lang-en"><b>Why this way:</b> comparing one end year with another would let a single odd year decide the answer, so five-year means are used at both ends. For CO₂ the 1850 value is the mean of the <span data-n="co2_1850_samples"></span> ice-core samples dated 1845–1855. <b>What it shows:</b> in every window, every series that exists has moved one way: warmer, more CO₂, less ice, higher sea. <b>What it does not show:</b> cause. Any two series with a trend move together; section 8 tests how much that is worth.</p>
+        <p class="lang-pl"><b>Dlaczego tak:</b> porównanie jednego roku z drugim pozwoliłoby jednemu nietypowemu rokowi przesądzić o wyniku, dlatego na obu końcach są średnie pięcioletnie. Dla CO₂ wartość z 1850 to średnia z <span data-n="co2_1850_samples"></span> próbek rdzeni lodowych datowanych na lata 1845–1855. <b>Co to pokazuje:</b> w każdym oknie każda istniejąca seria zmieniła się w jedną stronę: cieplej, więcej CO₂, mniej lodu, wyższe morze. <b>Czego nie pokazuje:</b> przyczyny. Dowolne dwie serie z trendem poruszają się razem; sekcja 8 sprawdza, ile to jest warte.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · CARBON -->
+<section class="section-soft" id="carbon">
+  <div class="container">
+    <span class="phase">3 · <span class="lang-en">Carbon</span><span class="lang-pl">Węgiel</span></span>
+    <h2><span class="lang-en">Where does the emitted carbon go?</span><span class="lang-pl">Dokąd trafia wyemitowany węgiel?</span></h2>
+    <p class="muted" style="max-width:800px;margin-bottom:26px">
+      <span class="lang-en">Hypothesis 1: nature takes up everything we emit. Hypothesis 2: the extra CO₂ in the air comes from burning.</span>
+      <span class="lang-pl">Hipoteza 1: przyroda pochłania wszystko, co emitujemy. Hipoteza 2: dodatkowy CO₂ w powietrzu pochodzi ze spalania.</span>
+    </p>
+    <div class="chart-grid">
+      <div class="panel full">
+        <span class="src m"><span class="lang-en">measured</span><span class="lang-pl">pomiar</span></span> <span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span> <span class="src o"><span class="lang-en">modelled</span><span class="lang-pl">model</span></span>
+        <h3><span class="lang-en">Each year's emitted carbon: what stayed in the air and what did not, 1959–2025</span><span class="lang-pl">Węgiel wyemitowany w każdym roku: co zostało w powietrzu, a co nie, 1959–2025</span></h3>
+        <div class="sub"><span class="lang-en">In 2015–2024 people emitted <b data-n="emitted_2015_2024" data-d="1"></b> GtC a year. <b data-n="air_2015_2024" data-d="1"></b> GtC stayed in the air, so <b data-n="absorbed_2015_2024" data-d="1"></b> GtC was taken up by land and ocean. CO₂ in the air rose in <b data-n="years_co2_rose"></b> of <b data-n="years_total"></b> years.</span><span class="lang-pl">W latach 2015–2024 ludzie emitowali <b data-n="emitted_2015_2024" data-d="1"></b> GtC rocznie. <b data-n="air_2015_2024" data-d="1"></b> GtC zostawało w powietrzu, więc <b data-n="absorbed_2015_2024" data-d="1"></b> GtC pochłaniały lądy i oceany. CO₂ w powietrzu rósł w <b data-n="years_co2_rose"></b> z <b data-n="years_total"></b> lat.</span></div>
+        <div class="chart-wrap"><canvas id="cBudget"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> CO₂ growth measured by NOAA; fossil emissions from energy statistics (Global Carbon Budget); land-use emissions from a bookkeeping model. <b>Why this way:</b> carbon does not vanish, and 1 ppm of CO₂ in the whole atmosphere is 2.1247 GtC. Emitted minus stayed in the air must have gone into land and ocean. <b>Would refute hypothesis 1:</b> CO₂ in the air still rising in spite of that uptake. It rose in <span data-n="years_co2_rose"></span> of <span data-n="years_total"></span> years. <b>Limit:</b> the blue part is a remainder, not a measurement, so every error in the emission estimates lands in it. With fossil emissions alone, <span data-n="airborne_fossil_only_pct"></span>% stays in the air.</p>
+          <p class="lang-pl"><b>Dane:</b> przyrost CO₂ mierzony przez NOAA; emisje z paliw kopalnych ze statystyk energii (Global Carbon Budget); emisje z użytkowania ziemi z modelu księgowego. <b>Dlaczego tak:</b> węgiel nie znika, a 1 ppm CO₂ w całej atmosferze to 2,1247 GtC. To, co wyemitowano, minus to, co zostało w powietrzu, musiało trafić do lądów i oceanów. <b>Co obaliłoby hipotezę 1:</b> CO₂ w powietrzu rosnący mimo tego pochłaniania. Rósł w <span data-n="years_co2_rose"></span> z <span data-n="years_total"></span> lat. <b>Ograniczenie:</b> niebieska część to reszta z odejmowania, nie pomiar, więc każdy błąd w szacunku emisji ląduje w niej. Licząc same paliwa kopalne, w powietrzu zostaje <span data-n="airborne_fossil_only_pct"></span>%.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src m"><span class="lang-en">measured</span><span class="lang-pl">pomiar</span></span> <span class="src o"><span class="lang-en">modelled</span><span class="lang-pl">model</span></span>
+        <h3><span class="lang-en">Share of emissions that stays in the air</span><span class="lang-pl">Jaka część emisji zostaje w powietrzu</span></h3>
+        <div class="sub"><span class="lang-en">About half: <b data-n="airborne_pct"></b>% in 2015–2024. Single years swing widely; decade means run from <b data-n="airborne_decade_lo"></b>% to <b data-n="airborne_decade_hi"></b>%.</span><span class="lang-pl">Mniej więcej połowa: <b data-n="airborne_pct"></b>% w latach 2015–2024. Pojedyncze lata mocno się wahają; średnie dekad mieszczą się między <b data-n="airborne_decade_lo"></b>% a <b data-n="airborne_decade_hi"></b>%.</span></div>
+        <div class="chart-wrap"><canvas id="cAirborne"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Why this way:</b> the share is the yearly CO₂ rise divided by that year's emissions. <b>What it answers:</b> trees and oceans do take up carbon, roughly half of it, but emissions are about twice what they take. <b>Limit:</b> whether the share is drifting up was not tested; <span data-n="ten_year_means"></span> ten-year means, the last two overlapping, are too few to say.</p>
+          <p class="lang-pl"><b>Dlaczego tak:</b> udział to roczny przyrost CO₂ podzielony przez emisje z tego roku. <b>Na co odpowiada:</b> drzewa i oceany pochłaniają węgiel, mniej więcej połowę, ale emisje są około dwa razy większe niż to, co pochłaniają. <b>Ograniczenie:</b> nie sprawdzałem, czy udział rośnie; <span data-n="ten_year_means"></span> średnich dziesięcioletnich, z których dwie ostatnie się nakładają, to za mało, żeby to stwierdzić.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src m"><span class="lang-en">measured</span><span class="lang-pl">pomiar</span></span>
+        <h3><span class="lang-en">Oxygen falls while CO₂ rises</span><span class="lang-pl">Tlen spada, gdy CO₂ rośnie</span></h3>
+        <div class="sub"><span class="lang-en">Five stations from the Arctic to the South Pole, falling at nearly the same rate: <b data-n="o2_rate_slowest" data-d="1" data-a></b> to <b data-n="o2_rate_fastest" data-d="1" data-a></b> per meg a year. The drop is <b data-n="o2_low_pct"></b>–<b data-n="o2_high_pct"></b>% of what burning the reported fuel would use up.</span><span class="lang-pl">Pięć stacji od Arktyki po biegun południowy, spadek prawie w tym samym tempie: od <b data-n="o2_rate_slowest" data-d="1" data-a></b> do <b data-n="o2_rate_fastest" data-d="1" data-a></b> per meg rocznie. Spadek to <b data-n="o2_low_pct"></b>–<b data-n="o2_high_pct"></b>% tego, co zużyłoby spalenie raportowanych paliw.</span></div>
+        <div class="chart-wrap"><canvas id="cO2"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> Scripps O₂ Program, flask samples. <b>Why this test:</b> burning uses up oxygen. CO₂ coming out of a warming ocean or a volcano does not. <b>Would refute hypothesis 2:</b> oxygen flat or rising. It falls at every station. <b>Limit:</b> splitting the uptake between land and ocean needs a figure for oxygen exchange with the ocean that I could not source, so that split is not shown.</p>
+          <p class="lang-pl"><b>Dane:</b> Scripps O₂ Program, próbki powietrza. <b>Dlaczego ten test:</b> spalanie zużywa tlen. CO₂ uwalniany z ocieplającego się oceanu albo z wulkanu tlenu nie zużywa. <b>Co obaliłoby hipotezę 2:</b> tlen stały albo rosnący. Spada na każdej stacji. <b>Ograniczenie:</b> podział pochłaniania na lądy i oceany wymaga wartości wymiany tlenu z oceanem, której nie udało mi się znaleźć w źródle, więc tego podziału nie pokazuję.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · FORESTS -->
+<section id="forests">
+  <div class="container">
+    <span class="phase">4 · <span class="lang-en">Forests</span><span class="lang-pl">Lasy</span></span>
+    <h2><span class="lang-en">Who cuts, who plants</span><span class="lang-pl">Kto tnie, kto sadzi</span></h2>
+    <p class="muted" style="max-width:800px;margin-bottom:26px">
+      <span class="lang-en">Hypothesis 3: the world is losing forest. Two sources answer differently because they measure different things.</span>
+      <span class="lang-pl">Hipoteza 3: świat traci lasy. Dwa źródła odpowiadają inaczej, bo mierzą różne rzeczy.</span>
+    </p>
+    <div class="chart-grid">
+      <div class="panel full">
+        <span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span>
+        <h3><span class="lang-en">Forest area by continent, 1990 = 100</span><span class="lang-pl">Powierzchnia lasów według kontynentów, 1990 = 100</span></h3>
+        <div class="sub"><span class="lang-en">World forest area fell by <b data-n="forest_change_pct" data-d="1" data-a></b>% since 1990. Africa and South America lost, Asia and Europe gained. The net loss slowed from <b data-n="forest_net_1990s" data-d="1" data-a></b> million ha a year in the 1990s to <b data-n="forest_net_2015_2025" data-d="1" data-a></b> in 2015–2025.</span><span class="lang-pl">Powierzchnia lasów świata spadła o <b data-n="forest_change_pct" data-d="1" data-a></b>% od 1990. Afryka i Ameryka Południowa straciły, Azja i Europa zyskały. Strata netto zwolniła z <b data-n="forest_net_1990s" data-d="1" data-a></b> mln ha rocznie w latach 90. do <b data-n="forest_net_2015_2025" data-d="1" data-a></b> w latach 2015–2025.</span></div>
+        <div class="chart-wrap"><canvas id="cRegions"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> FAO Global Forest Resources Assessment 2025, <span data-n="fra_countries"></span> countries and territories, of which <span data-n="desk_studies"></span> are desk studies prepared by FAO. <b>Why an index:</b> the continents differ greatly in forest area, so an index shows who changed most relative to where they started. <b>Would refute hypothesis 3:</b> forest area flat or rising in both sources. FAO shows a falling area, and the satellite record below shows rising canopy loss. <b>Limit:</b> "forest" here is a land-use category. A clear-cut waiting to be replanted still counts as forest.</p>
+          <p class="lang-pl"><b>Dane:</b> FAO Global Forest Resources Assessment 2025, <span data-n="fra_countries"></span> krajów i terytoriów, z czego <span data-n="desk_studies"></span> to opracowania przygotowane przez FAO zamiast raportu państwa. <b>Dlaczego indeks:</b> kontynenty bardzo różnią się powierzchnią lasów, więc indeks pokazuje, kto zmienił się najbardziej względem punktu wyjścia. <b>Co obaliłoby hipotezę 3:</b> powierzchnia stała lub rosnąca w obu źródłach. FAO pokazuje malejącą powierzchnię, a zapis satelitarny poniżej rosnącą utratę koron. <b>Ograniczenie:</b> „las" to tutaj kategoria użytkowania ziemi. Zrąb czekający na nasadzenie nadal liczy się jako las.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span>
+        <h3><span class="lang-en">Natural forest shrinks, planted forest grows</span><span class="lang-pl">Las naturalny maleje, sadzony rośnie</span></h3>
+        <div class="sub"><span class="lang-en">Since 1990: natural forest <b data-n="natural_change" data-d="0" data-s></b> million ha, planted forest <b data-n="planted_change" data-d="0" data-s></b> million ha.</span><span class="lang-pl">Od 1990: las naturalny <b data-n="natural_change" data-d="0" data-s></b> mln ha, las sadzony <b data-n="planted_change" data-d="0" data-s></b> mln ha.</span></div>
+        <div class="chart-wrap"><canvas id="cNatPlanted"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> FAO, the <span data-n="panel_countries"></span> countries that report both categories for every year. <b>What it answers:</b> by area, planting replaces a bit over a third of the natural forest that was lost. <b>Limit:</b> area only. Whether a plantation holds as much carbon as the forest it replaced was not tested.</p>
+          <p class="lang-pl"><b>Dane:</b> FAO, <span data-n="panel_countries"></span> krajów, które podają obie kategorie dla każdego roku. <b>Na co odpowiada:</b> sadzenie zastępuje powierzchniowo nieco ponad jedną trzecią utraconego lasu naturalnego. <b>Ograniczenie:</b> tylko powierzchnia. Nie sprawdzałem, czy plantacja trzyma tyle węgla, co las, który zastąpiła.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span> <span class="src o"><span class="lang-en">causes: modelled</span><span class="lang-pl">przyczyny: model</span></span>
+        <h3><span class="lang-en">Tree-cover loss seen from space, by cause</span><span class="lang-pl">Utrata koron drzew widziana z kosmosu, według przyczyn</span></h3>
+        <div class="sub"><span class="lang-en">From <b data-n="loss_2001_2010" data-d="1"></b> million ha a year in 2001–2010 to <b data-n="loss_2016_2025" data-d="1"></b> in 2016–2025. Over the whole period: permanent agriculture <b data-n="driver_agri" data-d="0"></b>%, wildfire <b data-n="driver_fire" data-d="0"></b>%, logging <b data-n="driver_logging" data-d="0"></b>%. In 2025 wildfire alone was <b data-n="driver_fire_2025" data-d="0"></b>%.</span><span class="lang-pl">Z <b data-n="loss_2001_2010" data-d="1"></b> mln ha rocznie w latach 2001–2010 do <b data-n="loss_2016_2025" data-d="1"></b> w latach 2016–2025. W całym okresie: trwałe rolnictwo <b data-n="driver_agri" data-d="0"></b>%, pożary <b data-n="driver_fire" data-d="0"></b>%, pozyskanie drewna <b data-n="driver_logging" data-d="0"></b>%. W 2025 same pożary to <b data-n="driver_fire_2025" data-d="0"></b>%.</span></div>
+        <div class="chart-wrap"><canvas id="cDrivers"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> Global Forest Watch / University of Maryland, Landsat, canopy cover of at least 30%. <b>Why both sources:</b> FAO counts land use, net of regrowth. The satellite counts canopy that disappeared and never subtracts what grows back. A burned or harvested stand that regrows is a loss here and no change for FAO. <b>Limit:</b> this is not deforestation, and the cause of each loss is assigned by a model.</p>
+          <p class="lang-pl"><b>Dane:</b> Global Forest Watch / Uniwersytet Maryland, Landsat, pokrycie koronami co najmniej 30%. <b>Dlaczego oba źródła:</b> FAO liczy użytkowanie ziemi, po odjęciu odrostu. Satelita liczy korony, które znikły, i nigdy nie odejmuje tego, co odrasta. Spalony albo wycięty drzewostan, który odrasta, tutaj jest stratą, a dla FAO brakiem zmiany. <b>Ograniczenie:</b> to nie jest wylesianie, a przyczynę każdej straty przypisuje model.</p>
+        </div>
+      </div>
+
+      <div class="panel tall">
+        <span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span>
+        <h3><span class="lang-en">Who gains and who loses forest area</span><span class="lang-pl">Kto zyskuje, a kto traci powierzchnię lasów</span></h3>
+        <div class="sub"><span class="lang-en">Ten largest net gains and ten largest net losses, 2015–2025, as reported to FAO.</span><span class="lang-pl">Dziesięć największych przyrostów i dziesięć największych strat netto, 2015–2025, według raportów do FAO.</span></div>
+        <div class="chart-wrap"><canvas id="cNetChange"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> FAO Global Forest Resources Assessment 2025. <b>Why net change:</b> it is the one figure every country reports on the same basis: forest area in 2025 minus forest area in 2015. <b>Limit:</b> a net figure hides the mix. A country can clear natural forest, plant the same area elsewhere and show no change.</p>
+          <p class="lang-pl"><b>Dane:</b> FAO Global Forest Resources Assessment 2025. <b>Dlaczego zmiana netto:</b> to jedyna liczba, którą każdy kraj podaje na tej samej zasadzie: powierzchnia lasów w 2025 minus powierzchnia w 2015. <b>Ograniczenie:</b> liczba netto ukrywa skład. Kraj może wyciąć las naturalny, zasadzić tyle samo gdzie indziej i wykazać brak zmiany.</p>
+        </div>
+      </div>
+
+      <div class="panel tall">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span>
+        <h3><span class="lang-en">Largest tree-cover loss seen from space</span><span class="lang-pl">Największa utrata koron drzew widziana z kosmosu</span></h3>
+        <div class="sub"><span class="lang-en">Total 2001–2025. The world lost <b data-n="loss_total" data-d="0"></b> million ha of canopy, <b data-n="loss_pct_of_2000" data-d="1"></b>% of what stood in 2000, before any regrowth.</span><span class="lang-pl">Suma 2001–2025. Świat stracił <b data-n="loss_total" data-d="0"></b> mln ha koron, czyli <b data-n="loss_pct_of_2000" data-d="1"></b>% tego, co stało w 2000 roku, przed odliczeniem odrostu.</span></div>
+        <div class="chart-wrap"><canvas id="cSatTop"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Read the two charts together:</b> Russia is second on the list of forest gains and first on the list of canopy loss. That is not a contradiction. Fire and harvest remove canopy that the land-use statistics still call forest. <b>Verdict on hypothesis 3:</b> it depends on the measure. Forest as land use is shrinking more slowly; canopy disturbance is rising.</p>
+          <p class="lang-pl"><b>Czytaj oba wykresy razem:</b> Rosja jest druga na liście przyrostu lasów i pierwsza na liście utraty koron. To nie sprzeczność. Pożary i zręby usuwają korony z terenu, który statystyka użytkowania ziemi nadal nazywa lasem. <b>Werdykt dla hipotezy 3:</b> zależy od miary. Las jako użytkowanie ziemi kurczy się coraz wolniej; zaburzenia koron rosną.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · FOREST AND TEMPERATURE -->
+<section class="section-soft" id="local">
+  <div class="container">
+    <span class="phase">5 · <span class="lang-en">Forest and temperature</span><span class="lang-pl">Las a temperatura</span></span>
+    <h2><span class="lang-en">Does clearing forest warm the place where it stood?</span><span class="lang-pl">Czy wycinka ociepla miejsce, w którym stał las?</span></h2>
+    <p class="muted" style="max-width:800px;margin-bottom:26px">
+      <span class="lang-en">Hypothesis 5: deforestation warms the land locally. Two tests at two scales: whole countries, then neighbouring patches of land.</span>
+      <span class="lang-pl">Hipoteza 5: wycinka ociepla teren lokalnie. Dwa testy w dwóch skalach: całe kraje, a potem sąsiadujące płaty terenu.</span>
+    </p>
+    <div class="chart-grid">
+      <div class="panel full">
+        <span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span> <span class="src o"><span class="lang-en">temperature: reanalysis</span><span class="lang-pl">temperatura: reanaliza</span></span>
+        <h3><span class="lang-en">Forest change and warming rate, country by country</span><span class="lang-pl">Zmiana lasów a tempo ocieplenia, kraj po kraju</span></h3>
+        <div class="sub"><span class="lang-en">The raw correlation is <b data-n="scatter_pearson" data-d="2" data-s></b>: countries that gained forest warmed slightly faster. That is latitude at work. Forest grew mostly in the north, and the north warms faster. With latitude held constant the link is gone: r = <b data-n="scatter_partial" data-d="2" data-s></b>, p = <b data-n="scatter_partial_p" data-d="2"></b>.</span><span class="lang-pl">Surowa korelacja to <b data-n="scatter_pearson" data-d="2" data-s></b>: kraje, które zyskały las, ociepliły się nieco szybciej. To efekt szerokości geograficznej. Lasu przybyło głównie na północy, a północ ociepla się szybciej. Przy stałej szerokości związek znika: r = <b data-n="scatter_partial" data-d="2" data-s></b>, p = <b data-n="scatter_partial_p" data-d="2"></b>.</span></div>
+        <div class="chart-wrap"><canvas id="cScatter"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> forest area change 1990–2025 (FAO) and warming rate 1990–2025 (ERA5 reanalysis via Our World in Data) for <span data-n="scatter_n"></span> countries with at least 100,000 ha of forest in 1990. <b>Why this test:</b> it is the direct form of "the countries that cut the most warm the most". <b>Result:</b> no such pattern. <b>Limit, and it is a serious one:</b> this test could not find the effect even if it exists. A country is far too large a unit, and the reanalysis behind the temperature figures uses a fixed vegetation map, so it is poorly suited to pick up a local forest effect. The next chart looks where the effect would be.</p>
+          <p class="lang-pl"><b>Dane:</b> zmiana powierzchni lasów 1990–2025 (FAO) i tempo ocieplenia 1990–2025 (reanaliza ERA5 za Our World in Data) dla <span data-n="scatter_n"></span> krajów mających w 1990 co najmniej 100 tys. ha lasu. <b>Dlaczego ten test:</b> to bezpośrednia postać tezy „kraje, które tną najwięcej, ocieplają się najbardziej". <b>Wynik:</b> takiego wzoru nie ma. <b>Ograniczenie, i to poważne:</b> ten test nie znalazłby efektu, nawet gdyby istniał. Kraj to o wiele za duża jednostka, a reanaliza, z której pochodzą temperatury, używa stałej mapy roślinności, więc słabo nadaje się do wychwycenia lokalnego efektu lasu. Następny wykres patrzy tam, gdzie efekt mógłby być.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src o"><span class="lang-en">satellite, authors' product</span><span class="lang-pl">satelita, opracowanie autorów</span></span>
+        <h3><span class="lang-en">Cleared land next to forest: the surface temperature difference</span><span class="lang-pl">Teren wycięty obok lasu: różnica temperatury powierzchni</span></h3>
+        <div class="sub"><span class="lang-en">Daily mean: <b data-n="lst_tropics_lo" data-d="1" data-s></b> to <b data-n="lst_tropics_hi" data-d="1" data-s></b> K in the tropics, <b data-n="lst_mid_lo" data-d="1" data-s></b> to <b data-n="lst_mid_hi" data-d="1" data-s></b> K at 20–50°N, and <b data-n="lst_north_lo" data-d="2" data-s></b> to <b data-n="lst_north_hi" data-d="2" data-s></b> K north of 50°N, where the sign is not settled.</span><span class="lang-pl">Średnia dobowa: od <b data-n="lst_tropics_lo" data-d="1" data-s></b> do <b data-n="lst_tropics_hi" data-d="1" data-s></b> K w tropikach, od <b data-n="lst_mid_lo" data-d="1" data-s></b> do <b data-n="lst_mid_hi" data-d="1" data-s></b> K w pasie 20–50°N i od <b data-n="lst_north_lo" data-d="2" data-s></b> do <b data-n="lst_north_hi" data-d="2" data-s></b> K na północ od 50°N, gdzie znak nie jest rozstrzygnięty.</span></div>
+        <div class="chart-wrap"><canvas id="cLst"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> Duveiller, Hooker and Cescatti 2018, built from MODIS satellite readings of 2008–2012. <b>Why this way:</b> a forest patch and a field next to it share the same weather, so the difference between them isolates the land cover. Each bar spans four ways of averaging the grid cells, so no single choice decides the answer. A cell counts only if it has all twelve months, and night readings are missing far more often: <span data-n="lst_cells_night" data-d="0"></span> tropical cells against <span data-n="lst_cells_day" data-d="0"></span> by day. Bands with fewer than 20 cells are left out, which is why 20–50°S shows daytime only. <b>Would refute hypothesis 5:</b> no difference, or cooler cleared land, in every band. <b>Limit:</b> this is the temperature of the ground surface under a clear sky, not air temperature, and it is the authors' processing, not my own test on raw pixels.</p>
+          <p class="lang-pl"><b>Dane:</b> Duveiller, Hooker i Cescatti 2018, opracowanie z odczytów satelity MODIS z lat 2008–2012. <b>Dlaczego tak:</b> płat lasu i pole obok niego mają tę samą pogodę, więc różnica między nimi wyodrębnia wpływ pokrycia terenu. Każdy słupek obejmuje cztery sposoby uśredniania komórek siatki, żeby żaden pojedynczy wybór nie przesądzał wyniku. Komórka liczy się tylko wtedy, gdy ma wszystkie dwanaście miesięcy, a odczytów nocnych brakuje dużo częściej: <span data-n="lst_cells_night" data-d="0"></span> komórek w tropikach wobec <span data-n="lst_cells_day" data-d="0"></span> w dzień. Pasy z mniej niż 20 komórkami są pominięte, dlatego pas 20–50°S pokazuje tylko dzień. <b>Co obaliłoby hipotezę 5:</b> brak różnicy albo chłodniejszy teren wycięty we wszystkich pasach. <b>Ograniczenie:</b> to temperatura powierzchni gruntu przy bezchmurnym niebie, nie temperatura powietrza, i jest to opracowanie autorów, a nie mój test na surowych pikselach.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src o"><span class="lang-en">satellite, authors' product</span><span class="lang-pl">satelita, opracowanie autorów</span></span>
+        <h3><span class="lang-en">The same difference by latitude</span><span class="lang-pl">Ta sama różnica według szerokości geograficznej</span></h3>
+        <div class="sub"><span class="lang-en">By day cleared land is hotter almost everywhere (<b data-n="lst_tropics_day_lo" data-d="1" data-s></b> to <b data-n="lst_tropics_day_hi" data-d="1" data-s></b> K in the tropics), and the effect fades toward the poles. North of 50°N the winter daytime difference turns negative: <b data-n="lst_north_winter_day" data-d="2" data-s></b> K.</span><span class="lang-pl">W dzień teren wycięty jest cieplejszy prawie wszędzie (od <b data-n="lst_tropics_day_lo" data-d="1" data-s></b> do <b data-n="lst_tropics_day_hi" data-d="1" data-s></b> K w tropikach), a efekt słabnie ku biegunom. Na północ od 50°N zimowa różnica dzienna jest ujemna: <b data-n="lst_north_winter_day" data-d="2" data-s></b> K.</span></div>
+        <div class="chart-wrap"><canvas id="cProfile"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>What it adds:</b> the answer to "does logging warm the place" depends on where the place is. <b>Open point:</b> another analysis of the same sensor (Li et al. 2015) reports cooling of 0.79 K north of 50°N. Here the yearly mean there sits around zero. Two products from one instrument disagree, so the far north stays unresolved. <b>Verdict on hypothesis 5:</b> supported outside the far north.</p>
+          <p class="lang-pl"><b>Co to dodaje:</b> odpowiedź na pytanie „czy wycinka ociepla dane miejsce" zależy od tego, gdzie to miejsce leży. <b>Otwarta sprawa:</b> inna analiza tego samego czujnika (Li i in. 2015) podaje ochłodzenie o 0,79 K na północ od 50°N. Tutaj średnia roczna jest tam w okolicach zera. Dwa opracowania z jednego przyrządu się nie zgadzają, więc daleka północ pozostaje nierozstrzygnięta. <b>Werdykt dla hipotezy 5:</b> zgodna z danymi poza daleką północą.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · WOOD -->
+<section id="wood">
+  <div class="container">
+    <span class="phase">6 · <span class="lang-en">Wood</span><span class="lang-pl">Drewno</span></span>
+    <h2><span class="lang-en">Built in or burned</span><span class="lang-pl">Wbudowane czy spalone</span></h2>
+    <p class="muted" style="max-width:800px;margin-bottom:26px">
+      <span class="lang-en">Hypothesis 4: wood built into houses locks away carbon on a scale that matters. The principle is correct. The question is the amount.</span>
+      <span class="lang-pl">Hipoteza 4: drewno wbudowane w domy zatrzymuje węgiel na skalę, która ma znaczenie. Zasada jest poprawna. Pytanie dotyczy ilości.</span>
+    </p>
+    <div class="chart-grid">
+      <div class="panel">
+        <span class="src r"><span class="lang-en">reported, mostly estimated</span><span class="lang-pl">raport, głównie szacunki</span></span>
+        <h3><span class="lang-en">Half of all harvested wood is burned</span><span class="lang-pl">Połowa ściętego drewna jest palona</span></h3>
+        <div class="sub"><span class="lang-en"><b data-n="wood_total" data-d="0"></b> million m³ was harvested in <span data-n="wood_last_year" data-y></span>, and <b data-n="wood_fuel_share" data-d="1"></b>% of it went straight to fuel.</span><span class="lang-pl">W <span data-n="wood_last_year" data-y></span> roku pozyskano <b data-n="wood_total" data-d="0"></b> mln m³ drewna, z czego <b data-n="wood_fuel_share" data-d="1"></b>% poszło od razu na opał.</span></div>
+        <div class="chart-wrap"><canvas id="cWood"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> FAOSTAT Forestry. <b>Limit:</b> <span data-n="wood_fuel_estimated_pct" data-d="1"></span>% of the wood-fuel volume is FAO's own estimate, not a figure reported by a country. Nobody weighs firewood gathered for cooking.</p>
+          <p class="lang-pl"><b>Dane:</b> FAOSTAT Forestry. <b>Ograniczenie:</b> <span data-n="wood_fuel_estimated_pct" data-d="1"></span>% wolumenu drewna opałowego to szacunek FAO, a nie liczba zgłoszona przez państwo. Nikt nie waży drewna zbieranego do gotowania.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src r"><span class="lang-en">reported, mostly estimated</span><span class="lang-pl">raport, głównie szacunki</span></span>
+        <h3><span class="lang-en">Where wood is burned</span><span class="lang-pl">Gdzie pali się drewnem</span></h3>
+        <div class="sub"><span class="lang-en">In Africa <b data-n="wood_fuel_africa" data-d="0"></b>% of harvested wood is fuel. In Europe <b data-n="wood_fuel_europe" data-d="0"></b>%.</span><span class="lang-pl">W Afryce <b data-n="wood_fuel_africa" data-d="0"></b>% pozyskanego drewna to opał. W Europie <b data-n="wood_fuel_europe" data-d="0"></b>%.</span></div>
+        <div class="chart-wrap"><canvas id="cWoodCont"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Why by continent:</b> the idea that timber stores carbon applies only to wood that ends up in products. This shows where that share is small. <b>Limit:</b> the same as on the left: most wood-fuel figures are estimates.</p>
+          <p class="lang-pl"><b>Dlaczego według kontynentów:</b> teza, że drewno magazynuje węgiel, dotyczy tylko drewna, które trafia do produktów. Wykres pokazuje, gdzie ten udział jest mały. <b>Ograniczenie:</b> to samo co obok: większość liczb o drewnie opałowym to szacunki.</p>
+        </div>
+      </div>
+
+      <div class="panel full">
+        <span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span> <span class="src o"><span class="lang-en">carbon content: assumed</span><span class="lang-pl">zawartość węgla: założenie</span></span>
+        <h3><span class="lang-en">The scale: carbon going into long-lived wood against fossil emissions</span><span class="lang-pl">Skala: węgiel trafiający do trwałego drewna wobec emisji z paliw kopalnych</span></h3>
+        <div class="sub"><span class="lang-en">Sawnwood and panels take in <b data-n="long_lived_lo" data-d="2"></b>–<b data-n="long_lived_hi" data-d="2"></b> GtC a year. Fossil fuels emit <b data-n="fossil_2015_2024" data-d="1"></b>. That is <b data-n="long_lived_share_lo" data-d="1"></b>–<b data-n="long_lived_share_hi" data-d="1"></b>%.</span><span class="lang-pl">Do tarcicy i płyt trafia <b data-n="long_lived_lo" data-d="2"></b>–<b data-n="long_lived_hi" data-d="2"></b> GtC rocznie. Paliwa kopalne emitują <b data-n="fossil_2015_2024" data-d="1"></b>. To <b data-n="long_lived_share_lo" data-d="1"></b>–<b data-n="long_lived_share_hi" data-d="1"></b>%.</span></div>
+        <div class="chart-wrap" style="height:240px"><canvas id="cScale"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Why this way:</b> cubic metres of wood are turned into carbon at 0.2 to 0.3 tonnes per m³, which gives the range. <b>Would support hypothesis 4:</b> an amount comparable with fossil emissions. It is forty to sixty times smaller. <b>Limit:</b> this is the gross flow into products. It does not subtract older products that rotted or burned in the same year, and it does not test whether building with wood instead of concrete or steel avoids other emissions. <b>Verdict:</b> the principle holds, the scale does not.</p>
+          <p class="lang-pl"><b>Dlaczego tak:</b> metry sześcienne drewna są przeliczone na węgiel przy 0,2–0,3 tony na m³, stąd zakres. <b>Co potwierdziłoby hipotezę 4:</b> ilość porównywalna z emisjami z paliw kopalnych. Jest od czterdziestu do sześćdziesięciu razy mniejsza. <b>Ograniczenie:</b> to strumień brutto do produktów. Nie odejmuje starszych produktów, które w tym samym roku zgniły lub spłonęły, i nie sprawdza, czy budowanie z drewna zamiast betonu lub stali pozwala uniknąć innych emisji. <b>Werdykt:</b> zasada się zgadza, skala nie.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · ICE AND SEA -->
+<section class="section-soft" id="ice">
+  <div class="container">
+    <span class="phase">7 · <span class="lang-en">Ice and sea</span><span class="lang-pl">Lód i morze</span></span>
+    <h2><span class="lang-en">Sea ice, sea level, ice sheets</span><span class="lang-pl">Lód morski, poziom mórz, lądolody</span></h2>
+    <p class="muted" style="max-width:800px;margin-bottom:26px">
+      <span class="lang-en">Hypotheses 7, 8 and 9: sea ice is shrinking at both poles; sea level is rising, and faster; ice sheets are losing mass faster and faster.</span>
+      <span class="lang-pl">Hipotezy 7, 8 i 9: lód morski znika na obu biegunach; poziom mórz rośnie, i to coraz szybciej; lądolody tracą masę coraz szybciej.</span>
+    </p>
+    <div class="chart-grid">
+      <div class="panel">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span>
+        <h3><span class="lang-en">Arctic sea ice, September minimum</span><span class="lang-pl">Lód morski Arktyki, wrześniowe minimum</span></h3>
+        <div class="sub"><span class="lang-en"><b data-n="arctic_1979" data-d="2"></b> million km² in 1979, <b data-n="arctic_latest" data-d="2"></b> in 2026: <b data-n="arctic_pct_decade" data-d="1"></b>% per decade. The record low of <b data-n="arctic_record" data-d="2"></b> is from <span data-n="arctic_record_year" data-y></span> and has not been beaten since.</span><span class="lang-pl"><b data-n="arctic_1979" data-d="2"></b> mln km² w 1979, <b data-n="arctic_latest" data-d="2"></b> w 2026: <b data-n="arctic_pct_decade" data-d="1"></b>% na dekadę. Rekordowo niskie <b data-n="arctic_record" data-d="2"></b> pochodzi z <span data-n="arctic_record_year" data-y></span> roku i od tamtej pory nie zostało pobite.</span></div>
+        <div class="chart-wrap"><canvas id="cArctic"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> NSIDC Sea Ice Index v4, monthly mean for September. <b>Why September:</b> it is the yearly minimum. The dashed line is the 1981–2010 mean. <b>Would refute hypothesis 7:</b> a pole with no decline over its record. The Arctic declines.</p>
+          <p class="lang-pl"><b>Dane:</b> NSIDC Sea Ice Index v4, średnia miesięczna z września. <b>Dlaczego wrzesień:</b> to roczne minimum. Linia przerywana to średnia z lat 1981–2010. <b>Co obaliłoby hipotezę 7:</b> biegun bez spadku w całym zapisie. Arktyka spada.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span>
+        <h3><span class="lang-en">The Arctic trend depends on the start year</span><span class="lang-pl">Trend w Arktyce zależy od roku startowego</span></h3>
+        <div class="sub"><span class="lang-en">Counted from 1979: <b data-n="arctic_from_1979" data-d="2"></b> million km² per decade. From 2000: <b data-n="arctic_since_2000" data-d="2"></b> ± <span data-n="arctic_since_2000_se" data-d="2"></span>. From 2007: <b data-n="arctic_since_2007" data-d="2"></b> ± <span data-n="arctic_since_2007_se" data-d="2"></span>, which cannot be told from zero.</span><span class="lang-pl">Licząc od 1979: <b data-n="arctic_from_1979" data-d="2"></b> mln km² na dekadę. Od 2000: <b data-n="arctic_since_2000" data-d="2"></b> ± <span data-n="arctic_since_2000_se" data-d="2"></span>. Od 2007: <b data-n="arctic_since_2007" data-d="2"></b> ± <span data-n="arctic_since_2007_se" data-d="2"></span>, czego nie da się odróżnić od zera.</span></div>
+        <div class="chart-wrap"><canvas id="cStartArctic"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>How to read it:</b> each dot is the trend from that start year to 2026. Where the grey band crosses zero, the trend cannot be told from no change. <b>Limit:</b> the later the start, the fewer the years and the wider the band, so a late start can show neither a pause nor a continued decline.</p>
+          <p class="lang-pl"><b>Jak czytać:</b> każda kropka to trend od danego roku startowego do 2026. Tam, gdzie szare pasmo przecina zero, trendu nie da się odróżnić od braku zmiany. <b>Ograniczenie:</b> im późniejszy start, tym mniej lat i szersze pasmo, więc późny start nie pozwala wykazać ani zatrzymania, ani dalszego spadku.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span>
+        <h3><span class="lang-en">Antarctic sea ice, February minimum</span><span class="lang-pl">Lód morski Antarktyki, lutowe minimum</span></h3>
+        <div class="sub"><span class="lang-en">It grew slightly until 2014 (<b data-n="antarctic_to_2014" data-d="2" data-s></b> million km² per decade), then dropped. The record low of <b data-n="antarctic_record" data-d="2"></b> is from <span data-n="antarctic_record_year" data-y></span>.</span><span class="lang-pl">Do 2014 lekko rósł (<b data-n="antarctic_to_2014" data-d="2" data-s></b> mln km² na dekadę), potem spadł. Rekordowo niskie <b data-n="antarctic_record" data-d="2"></b> pochodzi z <span data-n="antarctic_record_year" data-y></span> roku.</span></div>
+        <div class="chart-wrap"><canvas id="cAntarctic"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Why February:</b> it is the minimum of the southern summer. <b>Against hypothesis 7:</b> from 1979 to 2014 the ice here did not shrink. It grew. The drop came after 2014.</p>
+          <p class="lang-pl"><b>Dlaczego luty:</b> to minimum południowego lata. <b>Wbrew hipotezie 7:</b> od 1979 do 2014 lód tutaj nie malał, tylko rósł. Spadek przyszedł po 2014.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span>
+        <h3><span class="lang-en">The Antarctic trend by start year</span><span class="lang-pl">Trend w Antarktyce według roku startowego</span></h3>
+        <div class="sub"><span class="lang-en">The opposite pattern: close to zero over the whole record, more negative the later the start.</span><span class="lang-pl">Odwrotny wzór: blisko zera w całym zapisie, tym bardziej ujemny, im późniejszy start.</span></div>
+        <div class="chart-wrap"><canvas id="cStartAntarctic"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> NSIDC Sea Ice Index v4, area with at least 15% ice. <b>Why every start year:</b> "the ice is vanishing" and "the ice has stopped shrinking" can both be supported by picking a start year. The chart shows all of them, each with its error band. <b>Limit:</b> the bands ignore the fact that neighbouring years resemble each other, so the true uncertainty is wider. <b>Verdict on hypothesis 7:</b> Arctic yes, over the whole record. Antarctic mixed.</p>
+          <p class="lang-pl"><b>Dane:</b> NSIDC Sea Ice Index v4, obszar z co najmniej 15% lodu. <b>Dlaczego każdy rok startowy:</b> zarówno „lód znika", jak i „lód przestał się kurczyć" da się poprzeć wyborem roku startowego. Wykres pokazuje wszystkie, każdy z pasmem błędu. <b>Ograniczenie:</b> pasma nie uwzględniają tego, że sąsiednie lata są do siebie podobne, więc prawdziwa niepewność jest większa. <b>Werdykt dla hipotezy 7:</b> Arktyka tak, w całym zapisie. Antarktyka niejednoznacznie.</p>
+        </div>
+      </div>
+
+      <div class="panel full">
+        <span class="src m"><span class="lang-en">measured</span><span class="lang-pl">pomiar</span></span> <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span>
+        <h3><span class="lang-en">Sea level at six harbours since <span data-n="brest_first" data-y></span>, and from satellites since 1993</span><span class="lang-pl">Poziom mórz w sześciu portach od <span data-n="brest_first" data-y></span> roku i z satelitów od 1993</span></h3>
+        <div class="sub"><span class="lang-en">Satellites: <b data-n="alt_trend" data-d="1" data-s></b> mm a year since 1993, <b data-n="alt_total" data-d="0"></b> mm in total, <b data-n="alt_first_half" data-d="1"></b> mm a year in the first half of the record and <b data-n="alt_second_half" data-d="1"></b> in the second. Stockholm falls by <b data-n="stockholm" data-d="1" data-a></b> mm a year because the land under the gauge is rising.</span><span class="lang-pl">Satelity: <b data-n="alt_trend" data-d="1" data-s></b> mm rocznie od 1993, łącznie <b data-n="alt_total" data-d="0"></b> mm, <b data-n="alt_first_half" data-d="1"></b> mm rocznie w pierwszej połowie zapisu i <b data-n="alt_second_half" data-d="1"></b> w drugiej. Sztokholm opada o <b data-n="stockholm" data-d="1" data-a></b> mm rocznie, bo ląd pod mareografem się podnosi.</span></div>
+        <div class="chart-wrap"><canvas id="cSea"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> PSMSL tide gauges, each measuring the sea against the land it stands on; NOAA Laboratory for Satellite Altimetry for the global mean. Every line is set to zero at its own 1993–2012 mean. <b>Why no single world curve before 1993:</b> I tried the simplest recipe, the median yearly change across long-record gauges. For 1993–2024 it gave anything from <span data-n="composite_lo" data-d="1"></span> to <span data-n="composite_hi" data-d="1"></span> mm a year depending on which gauges were let in, because <span data-n="gauges_north_pct" data-d="0"></span>% of the century-long gauges stand north of 30°N. A curve that changes this much with the selection is not a measurement, so raw harbours are shown instead. <b>Would refute hypothesis 8:</b> gauges and satellites disagreeing about the rise, or a rate that does not increase.</p>
+          <p class="lang-pl"><b>Dane:</b> mareografy PSMSL, z których każdy mierzy morze względem lądu, na którym stoi; NOAA Laboratory for Satellite Altimetry dla średniej globalnej. Każda linia ma zero na własnej średniej z lat 1993–2012. <b>Dlaczego nie ma jednej krzywej dla świata sprzed 1993:</b> wypróbowałem najprostszy przepis, medianę rocznych zmian z mareografów o długim zapisie. Dla lat 1993–2024 dał od <span data-n="composite_lo" data-d="1"></span> do <span data-n="composite_hi" data-d="1"></span> mm rocznie, zależnie od tego, które stacje dopuściłem, bo <span data-n="gauges_north_pct" data-d="0"></span>% stacji ze stuletnim zapisem stoi na północ od 30°N. Krzywa, która tak bardzo zmienia się z wyborem stacji, nie jest pomiarem, więc zamiast niej są surowe porty. <b>Co obaliłoby hipotezę 8:</b> rozbieżność mareografów i satelitów co do wzrostu albo tempo, które nie rośnie.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src m"><span class="lang-en">measured</span><span class="lang-pl">pomiar</span></span>
+        <h3><span class="lang-en"><span data-n="gauges_1950" data-d="0"></span> tide gauges since 1950: how many rise, how many fall</span><span class="lang-pl"><span data-n="gauges_1950" data-d="0"></span> mareografów od 1950: ile rośnie, ile opada</span></h3>
+        <div class="sub"><span class="lang-en">Median <b data-n="gauges_median_1950" data-d="1" data-s></b> mm a year. <b data-n="gauges_rising_pct" data-d="0"></b>% of gauges show a rise. At the <span data-n="gauges_same" data-d="0"></span> gauges with records on both sides of 1960 the median rate went from <b data-n="gauges_early" data-d="2"></b> to <b data-n="gauges_late" data-d="2"></b> mm a year.</span><span class="lang-pl">Mediana <b data-n="gauges_median_1950" data-d="1" data-s></b> mm rocznie. <b data-n="gauges_rising_pct" data-d="0"></b>% mareografów pokazuje wzrost. Na <span data-n="gauges_same" data-d="0"></span> stacjach z zapisem po obu stronach 1960 roku mediana tempa wzrosła z <b data-n="gauges_early" data-d="2"></b> do <b data-n="gauges_late" data-d="2"></b> mm rocznie.</span></div>
+        <div class="chart-wrap"><canvas id="cHist"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Why a distribution:</b> every gauge mixes the sea rising with the land moving. Showing all of them keeps the falling ones in view (grey) instead of averaging them away. <b>Verdict on hypothesis 8:</b> not refuted. Two independent instruments agree on a rise, and the later period is faster at the same stations.</p>
+          <p class="lang-pl"><b>Dlaczego rozkład:</b> każdy mareograf miesza podnoszenie się morza z ruchem lądu. Pokazanie wszystkich zostawia te opadające na widoku (szare), zamiast gubić je w średniej. <b>Werdykt dla hipotezy 8:</b> nieobalona. Dwa niezależne przyrządy zgodnie pokazują wzrost, a na tych samych stacjach późniejszy okres jest szybszy.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src s"><span class="lang-en">satellite + one modelled correction</span><span class="lang-pl">satelita + jedna poprawka z modelu</span></span>
+        <h3><span class="lang-en">Ice sheets weighed from orbit</span><span class="lang-pl">Lądolody ważone z orbity</span></h3>
+        <div class="sub"><span class="lang-en">Greenland <b data-n="grn_rate" data-d="0"></b> Gt a year, Antarctica <b data-n="ant_rate" data-d="0"></b> Gt a year. Together that is <b data-n="sheets_sea_level" data-d="2"></b> mm of sea level a year.</span><span class="lang-pl">Grenlandia <b data-n="grn_rate" data-d="0"></b> Gt rocznie, Antarktyda <b data-n="ant_rate" data-d="0"></b> Gt rocznie. Razem to <b data-n="sheets_sea_level" data-d="2"></b> mm poziomu mórz rocznie.</span></div>
+        <div class="chart-wrap"><canvas id="cSheets"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>What is plotted:</b> the mass of each ice sheet month by month, against the mean of its first twelve months in the record. <b>Why total mass:</b> it is what the satellites weigh; the rates in the next chart are computed from it. <b>Limit:</b> the gap in 2017–2018 separates two missions.</p>
+          <p class="lang-pl"><b>Co jest na wykresie:</b> masa każdego lądolodu miesiąc po miesiącu, względem średniej z pierwszych dwunastu miesięcy zapisu. <b>Dlaczego masa całkowita:</b> to właśnie ważą satelity; tempo na następnym wykresie jest z niej wyliczone. <b>Ograniczenie:</b> przerwa w latach 2017–2018 oddziela dwie misje.</p>
+        </div>
+      </div>
+
+      <div class="panel full">
+        <span class="src s"><span class="lang-en">satellite + one modelled correction</span><span class="lang-pl">satelita + jedna poprawka z modelu</span></span>
+        <h3><span class="lang-en">Rate of ice loss in three periods</span><span class="lang-pl">Tempo utraty lodu w trzech okresach</span></h3>
+        <div class="sub"><span class="lang-en">Antarctica: <b data-n="ant_era1" data-d="0"></b>, then <b data-n="ant_era2" data-d="0"></b>, then <b data-n="ant_era3" data-d="0"></b> Gt a year. Greenland: <b data-n="grn_era1" data-d="0"></b>, <b data-n="grn_era2" data-d="0"></b>, <b data-n="grn_era3" data-d="0"></b>.</span><span class="lang-pl">Antarktyda: <b data-n="ant_era1" data-d="0"></b>, potem <b data-n="ant_era2" data-d="0"></b>, potem <b data-n="ant_era3" data-d="0"></b> Gt rocznie. Grenlandia: <b data-n="grn_era1" data-d="0"></b>, <b data-n="grn_era2" data-d="0"></b>, <b data-n="grn_era3" data-d="0"></b>.</span></div>
+        <div class="chart-wrap" style="height:260px"><canvas id="cEras"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> GRACE and GRACE-FO gravity satellites (GFZ GravIS), <span data-n="sheet_months" data-d="0"></span> monthly values. The published series already has a model of land rebound after the ice age removed. <b>Why three periods:</b> compare the first with the second and you see acceleration; compare the second with the third and you see slowing. Showing all three removes the choice. <b>Would refute hypothesis 9:</b> a loss rate that does not keep rising. That is what the record shows. <b>Limit:</b> 24 years, one gap between missions, one instrument. <b>Verdict:</b> loss yes; steady acceleration not shown.</p>
+          <p class="lang-pl"><b>Dane:</b> satelity grawimetryczne GRACE i GRACE-FO (GFZ GravIS), <span data-n="sheet_months" data-d="0"></span> wartości miesięcznych. Opublikowana seria ma już odjęty model podnoszenia się lądu po epoce lodowej. <b>Dlaczego trzy okresy:</b> kto porówna pierwszy z drugim, zobaczy przyspieszenie; kto drugi z trzecim, zobaczy hamowanie. Pokazanie wszystkich trzech usuwa wybór. <b>Co obaliłoby hipotezę 9:</b> tempo utraty, które nie rośnie w sposób ciągły. To właśnie pokazuje zapis. <b>Ograniczenie:</b> 24 lata, jedna przerwa między misjami, jeden przyrząd. <b>Werdykt:</b> utrata tak; stałe przyspieszenie nie wykazane.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · CORRELATIONS -->
+<section id="correlations">
+  <div class="container">
+    <span class="phase">8 · <span class="lang-en">Correlations</span><span class="lang-pl">Korelacje</span></span>
+    <h2><span class="lang-en">Does forest loss drive the ice and the sea?</span><span class="lang-pl">Czy utrata lasów steruje lodem i morzem?</span></h2>
+    <p class="muted" style="max-width:800px;margin-bottom:26px">
+      <span class="lang-en">Hypothesis 6: years with more deforestation go with less ice and a higher sea. The same test is run on a variable that cannot matter: world production of wood-based panels.</span>
+      <span class="lang-pl">Hipoteza 6: lata z większą wycinką idą w parze z mniejszą ilością lodu i wyższym morzem. Ten sam test jest wykonany na zmiennej, która nie może mieć znaczenia: światowej produkcji płyt drewnopochodnych.</span>
+    </p>
+    <div class="chart-grid">
+      <div class="panel tall">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span>
+        <h3><span class="lang-en">Tree-cover loss against ice, sea and temperature</span><span class="lang-pl">Utrata koron drzew a lód, morze i temperatura</span></h3>
+        <div class="sub"><span class="lang-en">In raw levels the link with Arctic ice is <b data-n="corr_levels_arctic" data-d="2" data-s></b> and with sea level <b data-n="corr_levels_sea" data-d="2" data-s></b>. With each series' trend removed: <b data-n="corr_detr_arctic" data-d="2" data-s></b> and <b data-n="corr_detr_sea" data-d="2" data-s></b>.</span><span class="lang-pl">W surowych poziomach związek z lodem Arktyki to <b data-n="corr_levels_arctic" data-d="2" data-s></b>, a z poziomem mórz <b data-n="corr_levels_sea" data-d="2" data-s></b>. Po usunięciu trendu z każdej serii: <b data-n="corr_detr_arctic" data-d="2" data-s></b> i <b data-n="corr_detr_sea" data-d="2" data-s></b>.</span></div>
+        <div class="chart-wrap"><canvas id="cCorrTree"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> yearly world tree-cover loss (Global Forest Watch) against each series, <span data-n="corr_n_min"></span> to <span data-n="corr_n_max"></span> yearly values. <b>How to read it:</b> each bar is a correlation between −1 and +1. Red uses the raw yearly values, blue the values with each series' straight-line trend removed, amber the change from one year to the next.</p>
+          <p class="lang-pl"><b>Dane:</b> roczna światowa utrata koron drzew (Global Forest Watch) wobec każdej serii, od <span data-n="corr_n_min"></span> do <span data-n="corr_n_max"></span> wartości rocznych. <b>Jak czytać:</b> każdy słupek to korelacja między −1 a +1. Czerwony liczy surowe wartości roczne, niebieski wartości po usunięciu trendu liniowego z każdej serii, bursztynowy zmiany z roku na rok.</p>
+        </div>
+      </div>
+      <div class="panel tall">
+        <span class="src r"><span class="lang-en">control variable</span><span class="lang-pl">zmienna kontrolna</span></span>
+        <h3><span class="lang-en">The control: wood-panel production against the same series</span><span class="lang-pl">Kontrola: produkcja płyt drewnopochodnych a te same serie</span></h3>
+        <div class="sub"><span class="lang-en">Chipboard "explains" Arctic ice at <b data-n="placebo_levels_arctic" data-d="2" data-s></b> and sea level at <b data-n="placebo_levels_sea" data-d="2" data-s></b>, better than deforestation does.</span><span class="lang-pl">Płyta wiórowa „wyjaśnia" lód Arktyki na poziomie <b data-n="placebo_levels_arctic" data-d="2" data-s></b>, a poziom mórz na <b data-n="placebo_levels_sea" data-d="2" data-s></b>, lepiej niż wycinka.</span></div>
+        <div class="chart-wrap"><canvas id="cCorrPlacebo"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Why three ways:</b> any two series that both trend will correlate, whatever they are. Removing the trend, or comparing year-to-year changes, asks the harder question: when one moves more than usual, does the other? <b>Would support hypothesis 6:</b> a correlation that survives both steps and beats the control. It does neither. <b>Limit:</b> <span data-n="corr_n_min"></span> to <span data-n="corr_n_max"></span> years of world totals. This is no evidence of a link, which is not the same as evidence of no link. <b>Verdict:</b> no evidence in these data.</p>
+          <p class="lang-pl"><b>Dlaczego na trzy sposoby:</b> dowolne dwie serie z trendem będą korelować, czymkolwiek są. Usunięcie trendu albo porównanie zmian rok do roku zadaje trudniejsze pytanie: gdy jedna zmienia się bardziej niż zwykle, czy druga też? <b>Co potwierdziłoby hipotezę 6:</b> korelacja, która przetrwa oba kroki i jest lepsza od kontroli. Nie spełnia żadnego z tych warunków. <b>Ograniczenie:</b> od <span data-n="corr_n_min"></span> do <span data-n="corr_n_max"></span> lat sum światowych. To brak dowodu na związek, a nie dowód, że związku nie ma. <b>Werdykt:</b> brak dowodu w tych danych.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · NET ZERO -->
+<section class="section-soft" id="netzero">
+  <div class="container">
+    <span class="phase">9 · <span class="lang-en">Net zero</span><span class="lang-pl">Net zero</span></span>
+    <h2><span class="lang-en">What net-zero targets have delivered so far</span><span class="lang-pl">Co do tej pory dały cele net zero</span></h2>
+    <p class="muted" style="max-width:800px;margin-bottom:18px">
+      <span class="lang-en">Hypothesis 10: net-zero targets have cut world emissions. Net zero means cutting emissions down to what removals can balance. What can be measured today is emissions, country by country, and CO₂ in the air.</span>
+      <span class="lang-pl">Hipoteza 10: cele net zero obniżyły emisje świata. Net zero oznacza obniżenie emisji do poziomu, który równoważy pochłanianie. Dziś da się zmierzyć emisje kraj po kraju i CO₂ w powietrzu.</span>
+    </p>
+    <div class="kpis" style="margin-bottom:26px">
+      <div class="kpi bad"><div class="v"><span class="lang-en"><span data-n="world_since_2015" data-d="1" data-s></span></span><span class="lang-pl"><span data-n="world_since_2015" data-d="1" data-s></span></span>%</div><div class="l"><span class="lang-en">world fossil CO₂ since 2015</span><span class="lang-pl">emisje CO₂ świata z paliw kopalnych od 2015</span></div></div>
+      <div class="kpi good"><div class="v"><span class="lang-en"><span data-n="law_change" data-d="1" data-s></span></span><span class="lang-pl"><span data-n="law_change" data-d="1" data-s></span></span>%</div><div class="l"><span class="lang-en"><span data-n="law_countries"></span> countries with a long-term target in law (<span data-n="law_share" data-d="1"></span>% of world emissions)</span><span class="lang-pl"><span data-n="law_countries"></span> kraje z długoterminowym celem w prawie (<span data-n="law_share" data-d="1"></span>% emisji świata)</span></div></div>
+      <div class="kpi"><div class="v"><span class="lang-en"><span data-n="air_effect_ppm" data-d="3"></span></span><span class="lang-pl"><span data-n="air_effect_ppm" data-d="3"></span></span> ppm</div><div class="l"><span class="lang-en">what their cuts take off the yearly CO₂ rise</span><span class="lang-pl">o tyle ich cięcia zmniejszają roczny przyrost CO₂</span></div></div>
+      <div class="kpi"><div class="v"><span class="lang-en"><span data-n="air_rise_ppm" data-d="2"></span></span><span class="lang-pl"><span data-n="air_rise_ppm" data-d="2"></span></span> ± <span class="lang-en"><span data-n="air_sd_ppm" data-d="2"></span></span><span class="lang-pl"><span data-n="air_sd_ppm" data-d="2"></span></span></div><div class="l"><span class="lang-en">ppm: the yearly CO₂ rise over the last ten years and its natural swing</span><span class="lang-pl">ppm: roczny przyrost CO₂ w ostatnich dziesięciu latach i jego naturalne wahania</span></div></div>
+    </div>
+    <div class="chart-grid">
+      <div class="panel full">
+        <span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span>
+        <h3><span class="lang-en">Fossil CO₂ by type of net-zero target, 2015 = 100</span><span class="lang-pl">CO₂ z paliw kopalnych według rodzaju celu net zero, 2015 = 100</span></h3>
+        <div class="sub"><span class="lang-en">Countries with the target in law are down <b data-n="law_change" data-d="1" data-a></b>%. The <b data-n="policy_countries"></b> countries with the target only in a policy document hold <b data-n="policy_share" data-d="1"></b>% of world emissions and are up <b data-n="policy_change" data-d="1"></b>%. The <b data-n="no_target_countries"></b> countries with no target at all (<b data-n="no_target_share" data-d="1"></b>% of world emissions) are down <b data-n="no_target_change" data-d="1" data-a></b>%.</span><span class="lang-pl">Kraje z celem w prawie są o <b data-n="law_change" data-d="1" data-a></b>% niżej. <b data-n="policy_countries"></b> krajów z celem tylko w dokumencie rządowym odpowiada za <b data-n="policy_share" data-d="1"></b>% emisji świata i jest o <b data-n="policy_change" data-d="1"></b>% wyżej. <b data-n="no_target_countries"></b> krajów bez żadnego celu (<b data-n="no_target_share" data-d="1"></b>% emisji świata) jest o <b data-n="no_target_change" data-d="1" data-a></b>% niżej.</span></div>
+        <div class="chart-wrap"><canvas id="cGroups"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> target status from the Net Zero Tracker (via Our World in Data), joined to each country's fossil CO₂ (Global Carbon Budget). Only long-term targets, with a target year of 2040 or later, are grouped. <b>Why an index:</b> the groups differ greatly in size. <b>Would refute hypothesis 10 as stated:</b> world emissions still rising after 2015. They are up <span data-n="world_since_2015" data-d="1"></span>%. Whether they would be higher without the targets stays untested. <b>Limit:</b> the status file has no adoption dates. The chart shows what target holders' emissions did. It cannot show that a target caused it: <span data-n="law_falling"></span> of these <span data-n="law_countries"></span> countries are below an older peak, and the median peak year among them is <span data-n="law_median_peak" data-y></span>.</p>
+          <p class="lang-pl"><b>Dane:</b> status celu z Net Zero Tracker (za Our World in Data), połączony z emisjami CO₂ z paliw kopalnych każdego kraju (Global Carbon Budget). Zgrupowane są tylko cele długoterminowe, z rokiem docelowym 2040 lub późniejszym. <b>Dlaczego indeks:</b> grupy bardzo różnią się wielkością. <b>Co obaliłoby hipotezę 10 w tym brzmieniu:</b> emisje świata nadal rosnące po 2015. Wzrosły o <span data-n="world_since_2015" data-d="1"></span>%. Nie sprawdzałem, czy bez celów byłyby wyższe. <b>Ograniczenie:</b> plik ze statusem nie ma dat przyjęcia celów. Wykres pokazuje, co działo się z emisjami krajów mających cel. Nie może pokazać, że to cel był przyczyną: <span data-n="law_falling"></span> z tych <span data-n="law_countries"></span> krajów jest poniżej dawnego szczytu, a mediana roku szczytu wśród nich to <span data-n="law_median_peak" data-y></span>.</p>
+        </div>
+      </div>
+
+      <div class="panel tall">
+        <span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span>
+        <h3><span class="lang-en">Who is furthest below their own peak</span><span class="lang-pl">Kto jest najdalej poniżej własnego szczytu</span></h3>
+        <div class="sub"><span class="lang-en">Fifteen emitters of at least 20 Mt, with the peak year in brackets. <b data-n="leaders_peak_before_1990"></b> of <b data-n="leaders_n"></b> peaked in 1971–1988, decades before net-zero targets existed.</span><span class="lang-pl">Piętnastu emitentów powyżej 20 Mt, w nawiasie rok szczytu. <b data-n="leaders_peak_before_1990"></b> z <b data-n="leaders_n"></b> miało szczyt w latach 1971–1988, dekady przed pojawieniem się celów net zero.</span></div>
+        <div class="chart-wrap"><canvas id="cLeaders"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Limit:</b> fossil CO₂ only. Uptake by a country's land and its other gases are not counted. Even these leaders still emit <span data-n="leaders_pc_min" data-d="1"></span> to <span data-n="leaders_pc_max" data-d="1"></span> tonnes per person against a world mean of <span data-n="world_per_capita" data-d="2"></span>. The causes of each fall were not studied.</p>
+          <p class="lang-pl"><b>Ograniczenie:</b> tylko CO₂ z paliw kopalnych. Pochłanianie przez lądy danego kraju i inne gazy nie są liczone. Nawet ci liderzy nadal emitują od <span data-n="leaders_pc_min" data-d="1"></span> do <span data-n="leaders_pc_max" data-d="1"></span> ton na osobę przy średniej światowej <span data-n="world_per_capita" data-d="2"></span>. Przyczyn poszczególnych spadków nie badałem.</p>
+        </div>
+      </div>
+
+      <div class="panel tall">
+        <span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span> <span class="src o"><span class="lang-en">consumption: modelled</span><span class="lang-pl">konsumpcja: model</span></span>
+        <h3><span class="lang-en">Produced at home against consumed, since 1990</span><span class="lang-pl">Wyprodukowane w kraju a skonsumowane, od 1990</span></h3>
+        <div class="sub"><span class="lang-en">The United Kingdom emits <b data-n="uk_produced" data-d="0" data-a></b>% less inside its borders, but only <b data-n="uk_consumed" data-d="0" data-a></b>% less once the goods it imports are counted.</span><span class="lang-pl">Wielka Brytania emituje o <b data-n="uk_produced" data-d="0" data-a></b>% mniej w swoich granicach, ale tylko o <b data-n="uk_consumed" data-d="0" data-a></b>% mniej, gdy doliczy się importowane towary.</span></div>
+        <div class="chart-wrap"><canvas id="cPvc"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Why both:</b> a country can cut its own emissions by importing what it used to make. The consumed figure moves those emissions back to the buyer. China and India are left off the chart because their emissions rose by <span data-n="china_produced_change" data-d="0"></span>% and <span data-n="india_produced_change" data-d="0"></span>% and would flatten the scale.</p>
+          <p class="lang-pl"><b>Dlaczego obie miary:</b> kraj może obniżyć własne emisje, importując to, co dawniej wytwarzał. Miara „skonsumowane" przypisuje te emisje z powrotem kupującemu. Chin i Indii nie ma na wykresie, bo ich emisje wzrosły o <span data-n="china_produced_change" data-d="0"></span>% i <span data-n="india_produced_change" data-d="0"></span>% i spłaszczyłyby skalę.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sol" style="margin-top:22px">
+      <div class="panel">
+        <h3><span class="lang-en">Has anyone reached it?</span><span class="lang-pl">Czy ktoś już doszedł do celu?</span></h3>
+        <p class="muted" style="font-size:.93rem"><span class="lang-en">Three countries declare net zero achieved: Bhutan, Gabon and Suriname. All three still emit (<span data-n="bhutan_last" data-d="1"></span>, <span data-n="gabon_last" data-d="1"></span> and <span data-n="suriname_last" data-d="1"></span> Mt CO₂ a year; Bhutan more than in 2015). Forest covers <span data-n="bhutan_forest"></span>%, <span data-n="gabon_forest"></span>% and <span data-n="suriname_forest"></span>% of their land, and they balance emissions against what that forest takes up. The declarations are their own. No large emitter is close.</span><span class="lang-pl">Trzy kraje deklarują osiągnięcie net zero: Bhutan, Gabon i Surinam. Wszystkie trzy nadal emitują (<span data-n="bhutan_last" data-d="1"></span>, <span data-n="gabon_last" data-d="1"></span> i <span data-n="suriname_last" data-d="1"></span> Mt CO₂ rocznie; Bhutan więcej niż w 2015). Lasy zajmują <span data-n="bhutan_forest"></span>%, <span data-n="gabon_forest"></span>% i <span data-n="suriname_forest"></span>% ich powierzchni, a emisje bilansują tym, co te lasy pochłaniają. To ich własne deklaracje. Żaden duży emitent nie jest blisko.</span></p>
+      </div>
+      <div class="panel">
+        <h3><span class="lang-en">Can the air tell?</span><span class="lang-pl">Czy widać to w powietrzu?</span></h3>
+        <p class="muted" style="font-size:.93rem"><span class="lang-en">Not yet. Countries with a target in law cut <span data-n="law_cut_mt" data-d="0"></span> Mt since 2015, which is <span data-n="law_cut_world_pct" data-d="1"></span>% of world emissions. In the atmosphere that is <span data-n="air_effect_ppm" data-d="3"></span> ppm off a yearly rise of <span data-n="air_rise_ppm" data-d="2"></span> ppm that swings by ±<span data-n="air_sd_ppm" data-d="2"></span> on its own. The signal is ten times smaller than the noise, and the rest of the world added several times more.</span><span class="lang-pl">Jeszcze nie. Kraje z celem w prawie obniżyły emisje o <span data-n="law_cut_mt" data-d="0"></span> Mt od 2015, czyli o <span data-n="law_cut_world_pct" data-d="1"></span>% emisji świata. W atmosferze to <span data-n="air_effect_ppm" data-d="3"></span> ppm mniej przy rocznym przyroście <span data-n="air_rise_ppm" data-d="2"></span> ppm, który sam z siebie waha się o ±<span data-n="air_sd_ppm" data-d="2"></span>. Sygnał jest dziesięć razy mniejszy od szumu, a reszta świata dołożyła kilka razy więcej.</span></p>
+      </div>
+      <div class="panel">
+        <h3><span class="lang-en">And temperature?</span><span class="lang-pl">A temperatura?</span></h3>
+        <p class="muted" style="font-size:.93rem"><span class="lang-en">There is nothing to measure yet. CO₂ mixes through the whole atmosphere, so a country that cuts emissions does not get its own cooler air, and CO₂ in the air is still rising. This is reasoning, not a test from this project. For CO₂ to stop rising today, emissions would have to fall by about <span data-n="cut_needed_pct" data-d="0"></span>%, assuming land and ocean keep taking up what they take now.</span><span class="lang-pl">Na razie nie ma czego mierzyć. CO₂ miesza się w całej atmosferze, więc kraj, który tnie emisje, nie dostaje własnego chłodniejszego powietrza, a CO₂ w powietrzu nadal rośnie. To rozumowanie, nie test z tego projektu. Żeby CO₂ przestał dziś rosnąć, emisje musiałyby spaść o około <span data-n="cut_needed_pct" data-d="0"></span>%, przy założeniu, że lądy i oceany pochłaniają tyle, co teraz.</span></p>
+      </div>
+    </div>
+    <div class="callout" style="max-width:900px">
+      <span class="lang-en"><strong>Unequal yardstick, still to fix.</strong> The three self-declared countries count forest uptake; the leaders' chart counts fossil CO₂ only. A fair comparison needs every country's net balance from its national reports. <strong>Verdict on hypothesis 10:</strong> world emissions are rising; the effect of the targets themselves has not been tested.</span>
+      <span class="lang-pl"><strong>Nierówna miara, do naprawy.</strong> Trzy kraje z własną deklaracją liczą pochłanianie przez lasy; wykres liderów liczy tylko CO₂ z paliw kopalnych. Uczciwe porównanie wymaga bilansu netto każdego kraju z raportów krajowych. <strong>Werdykt dla hipotezy 10:</strong> emisje świata rosną; wpływ samych celów nie został zbadany.</span>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · SCORECARD -->
+<section id="scorecard">
+  <div class="container">
+    <span class="phase">10 · <span class="lang-en">Scorecard</span><span class="lang-pl">Podsumowanie</span></span>
+    <h2><span class="lang-en">Ten hypotheses, ten verdicts</span><span class="lang-pl">Dziesięć hipotez, dziesięć werdyktów</span></h2>
+    <p class="muted" style="max-width:800px">
+      <span class="lang-en">So what goes wrong, if trees take up CO₂? They do, together with the oceans, about half of what is emitted. Emissions are roughly twice that. The other half stays in the air, every year on record.</span>
+      <span class="lang-pl">Co więc idzie nie tak, skoro drzewa pochłaniają CO₂? Pochłaniają, razem z oceanami, około połowy tego, co emitujemy. Emisje są mniej więcej dwa razy większe. Druga połowa zostaje w powietrzu, w każdym roku zapisu.</span>
+    </p>
+    <ol class="steps" style="max-width:880px;margin-top:16px">
+      <li><span class="n">1</span><div><span class="lang-en"><strong>Nature takes up all the CO₂ we emit.</strong> CO₂ rose in every year since 1959; about half of emissions stays in the air.<br><span class="verdict">Refuted.</span></span><span class="lang-pl"><strong>Przyroda pochłania cały emitowany CO₂.</strong> CO₂ rósł w każdym roku od 1959; w powietrzu zostaje około połowy emisji.<br><span class="verdict">Obalona.</span></span></div></li>
+      <li><span class="n">2</span><div><span class="lang-en"><strong>The extra CO₂ comes from burning.</strong> Oxygen falls at all five stations by most of what combustion implies.<br><span class="verdict">Not refuted.</span></span><span class="lang-pl"><strong>Dodatkowy CO₂ pochodzi ze spalania.</strong> Tlen spada na wszystkich pięciu stacjach o większość tego, co wynika ze spalania.<br><span class="verdict">Nieobalona.</span></span></div></li>
+      <li><span class="n">3</span><div><span class="lang-en"><strong>The world is losing forest.</strong> Reported forest area is shrinking more slowly; canopy loss seen from space is rising.<br><span class="verdict">Depends on the measure.</span></span><span class="lang-pl"><strong>Świat traci lasy.</strong> Raportowana powierzchnia lasów kurczy się coraz wolniej; utrata koron widziana z kosmosu rośnie.<br><span class="verdict">Zależy od miary.</span></span></div></li>
+      <li><span class="n">4</span><div><span class="lang-en"><strong>Wood in buildings locks away carbon at scale.</strong> About 2% of fossil emissions, and half of all harvested wood is burned.<br><span class="verdict">Principle yes, scale no.</span></span><span class="lang-pl"><strong>Drewno w budynkach zatrzymuje węgiel na dużą skalę.</strong> Około 2% emisji z paliw kopalnych, a połowa ściętego drewna jest palona.<br><span class="verdict">Zasada tak, skala nie.</span></span></div></li>
+      <li><span class="n">5</span><div><span class="lang-en"><strong>Clearing forest warms the land locally.</strong> The surface is warmer in the tropics and mid-latitudes; around zero in the far north; no pattern at country scale.<br><span class="verdict">Supported outside the far north, which is unresolved.</span></span><span class="lang-pl"><strong>Wycinka ociepla teren lokalnie.</strong> Powierzchnia jest cieplejsza w tropikach i średnich szerokościach; w okolicach zera na dalekiej północy; brak wzoru w skali krajów.<br><span class="verdict">Zgodna z danymi poza daleką północą, która jest nierozstrzygnięta.</span></span></div></li>
+      <li><span class="n">6</span><div><span class="lang-en"><strong>Deforestation drives ice loss and sea level.</strong> The correlations vanish once the trend is removed, and a meaningless control scores higher.<br><span class="verdict">No evidence in these data.</span></span><span class="lang-pl"><strong>Wycinka steruje lodem i poziomem mórz.</strong> Korelacje znikają po usunięciu trendu, a bezsensowna zmienna kontrolna wypada lepiej.<br><span class="verdict">Brak dowodu w tych danych.</span></span></div></li>
+      <li><span class="n">7</span><div><span class="lang-en"><strong>Sea ice is shrinking at both poles.</strong> Arctic down over the whole record, with no detectable trend from start years after about 2005; Antarctic grew to 2014, then fell.<br><span class="verdict">Arctic yes, Antarctic mixed.</span></span><span class="lang-pl"><strong>Lód morski znika na obu biegunach.</strong> Arktyka w dół w całym zapisie, bez wykrywalnego trendu dla lat startowych po około 2005; Antarktyka rosła do 2014, potem spadła.<br><span class="verdict">Arktyka tak, Antarktyka niejednoznacznie.</span></span></div></li>
+      <li><span class="n">8</span><div><span class="lang-en"><strong>Sea level is rising, and faster.</strong> Tide gauges and satellites agree; the later period is faster at the same stations.<br><span class="verdict">Not refuted.</span></span><span class="lang-pl"><strong>Poziom mórz rośnie, i to coraz szybciej.</strong> Mareografy i satelity są zgodne; na tych samych stacjach późniejszy okres jest szybszy.<br><span class="verdict">Nieobalona.</span></span></div></li>
+      <li><span class="n">9</span><div><span class="lang-en"><strong>Ice sheets are losing mass faster and faster.</strong> Both lose mass; the rate rose, then fell.<br><span class="verdict">Loss yes, acceleration not shown.</span></span><span class="lang-pl"><strong>Lądolody tracą masę coraz szybciej.</strong> Oba tracą masę; tempo wzrosło, potem spadło.<br><span class="verdict">Utrata tak, przyspieszenie nie wykazane.</span></span></div></li>
+      <li><span class="n">10</span><div><span class="lang-en"><strong>Net-zero targets have cut world emissions.</strong> World emissions are up since 2015; countries with a target in law are down, and most of them peaked decades ago.<br><span class="verdict">World emissions are rising; the effect of targets is not tested.</span></span><span class="lang-pl"><strong>Cele net zero obniżyły emisje świata.</strong> Emisje świata wzrosły od 2015; kraje z celem w prawie są niżej, a większość z nich miała szczyt emisji dekady temu.<br><span class="verdict">Emisje świata rosną; wpływ celów nie został zbadany.</span></span></div></li>
+    </ol>
+
+    <h3 style="margin-top:36px"><span class="lang-en">What this does not show</span><span class="lang-pl">Czego to nie pokazuje</span></h3>
+    <ul style="max-width:820px;color:var(--ink-soft)">
+      <li class="lang-en"><strong>Whether CO₂ causes the warming.</strong> Not tested here. Two rising series can neither show it nor rule it out.</li>
+      <li class="lang-pl"><strong>Czy to CO₂ powoduje ocieplenie.</strong> Tutaj nietestowane. Dwie rosnące serie nie mogą tego ani wykazać, ani wykluczyć.</li>
+      <li class="lang-en"><strong>The local effect of logging on raw satellite pixels</strong> and on air temperature. Section 5 summarises another team's product.</li>
+      <li class="lang-pl"><strong>Lokalnego efektu wycinki na surowych pikselach satelitarnych</strong> i na temperaturze powietrza. Sekcja 5 streszcza opracowanie innego zespołu.</li>
+      <li class="lang-en"><strong>Each country's net balance</strong> with uptake by its land, needed to judge net zero with one yardstick, and the dates the targets were adopted.</li>
+      <li class="lang-pl"><strong>Bilansu netto każdego kraju</strong> z pochłanianiem przez jego lądy, potrzebnego, żeby oceniać net zero jedną miarą, oraz dat przyjęcia celów.</li>
+      <li class="lang-en"><strong>Reuse terms for two sources.</strong> The licences of the Global Forest Watch and GFZ GravIS files were not confirmed, so only world totals, ice-sheet totals and a top-ten list from them are shown.</li>
+      <li class="lang-pl"><strong>Warunków użycia dwóch źródeł.</strong> Licencje plików Global Forest Watch i GFZ GravIS nie zostały potwierdzone, dlatego pokazane są z nich tylko sumy światowe, sumy dla lądolodów i lista dziesięciu krajów.</li>
+      <li class="lang-en"><strong>True error bars.</strong> The standard errors of the trends ignore autocorrelation and are too small.</li>
+      <li class="lang-pl"><strong>Prawdziwych przedziałów błędu.</strong> Błędy standardowe trendów nie uwzględniają autokorelacji i są zaniżone.</li>
+    </ul>
+
+    <h3 style="margin-top:30px"><span class="lang-en">Sources</span><span class="lang-pl">Źródła</span></h3>
+    <ul class="srclist">
+      <li>NOAA Global Monitoring Laboratory: CO₂ at Mauna Loa and the global network (US public domain)</li>
+      <li>Law Dome ice cores, Etheridge et al. 2010, NOAA World Data Center for Paleoclimatology</li>
+      <li>Scripps O₂ Program: O₂/N₂ at five stations (CC BY 4.0)</li>
+      <li>Global Carbon Budget via Our World in Data: emissions (CC BY 4.0)</li>
+      <li>Met Office Hadley Centre / UEA CRU: HadCRUT5 (Open Government Licence v3)</li>
+      <li>Copernicus ERA5 via Our World in Data: country temperatures (CC BY 4.0)</li>
+      <li>FAO: Global Forest Resources Assessment 2025 and FAOSTAT Forestry (CC BY 4.0, FAO database terms)</li>
+      <li>Global Forest Watch / University of Maryland GLAD: tree-cover loss and its causes (licence not confirmed)</li>
+      <li>Duveiller, Hooker &amp; Cescatti 2018, Scientific Data: local surface temperature (CC0)</li>
+      <li>NSIDC Sea Ice Index v4, data set G02135 (citation required)</li>
+      <li>Permanent Service for Mean Sea Level: tide gauges (citation requested)</li>
+      <li>NOAA Laboratory for Satellite Altimetry: global mean sea level (US public domain)</li>
+      <li>GFZ GravIS: GRACE and GRACE-FO ice-sheet mass (licence not confirmed)</li>
+      <li>Net Zero Tracker via Our World in Data: target status (CC BY-NC 4.0)</li>
+    </ul>
+    <p class="muted" style="max-width:820px;margin-top:14px;font-size:.9rem">
+      <span class="lang-en">Every file's address, download date and checksum is in <a href="https://github.com/robertmaszkiewski/climate-analysis/blob/main/research/data/raw/manifest.json" target="_blank" rel="noopener">the provenance manifest</a>. Full numbers and method: <a href="https://github.com/robertmaszkiewski/climate-analysis/blob/main/research/README.md" target="_blank" rel="noopener">research/README.md</a>.</span>
+      <span class="lang-pl">Adres, data pobrania i suma kontrolna każdego pliku są w <a href="https://github.com/robertmaszkiewski/climate-analysis/blob/main/research/data/raw/manifest.json" target="_blank" rel="noopener">manifeście pochodzenia danych</a>. Pełne liczby i metoda: <a href="https://github.com/robertmaszkiewski/climate-analysis/blob/main/research/README.md" target="_blank" rel="noopener">research/README.md</a>.</span>
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="brand" style="color:#fff">Robert <span style="color:#7fd1a8">Maszkiewski</span></div>
+    <p class="muted" style="color:#9fb0cc;margin-top:6px">
+      <span class="lang-en">Climate research extension · Python &amp; Chart.js · data: NOAA, Scripps, FAO, Global Forest Watch, NSIDC, PSMSL, GFZ, Met Office, Our World in Data</span>
+      <span class="lang-pl">Rozszerzenie badania klimatu · Python &amp; Chart.js · dane: NOAA, Scripps, FAO, Global Forest Watch, NSIDC, PSMSL, GFZ, Met Office, Our World in Data</span>
+    </p>
+    <div class="foot-links">
+      <a href="../index.html"><span class="lang-en">Portfolio home</span><span class="lang-pl">Strona główna</span></a>
+      <a href="climate.html"><span class="lang-en">Part one: temperature</span><span class="lang-pl">Część pierwsza: temperatura</span></a>
+      <a href="https://github.com/robertmaszkiewski/climate-analysis" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/robert-maszkiewski" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.kaggle.com/robertmaszkiewski" target="_blank" rel="noopener">Kaggle</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/lang.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="../assets/js/chart-guard.js"></script>
+<script src="../assets/js/research-data.js"></script>
+<script src="../assets/js/research-dashboard.js"></script>
+</body>
+</html>
