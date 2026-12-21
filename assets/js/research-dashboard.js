@@ -556,6 +556,7 @@
   function render() {
     destroy(Object.keys(charts));
     T = STR[LANG];
+    Chart.defaults.locale = LANG === "pl" ? "pl-PL" : "en-GB";   /* axes that Chart.js formats itself follow the page language, not the browser */
     buildTimeline(); windowsTable(); buildCarbon(); buildForests(); buildLocal(); buildWood(); buildIce(); buildCorr(); buildNetZero();
   }
 
