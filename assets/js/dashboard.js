@@ -43,9 +43,10 @@
     if (LANG !== "pl") return "£" + s + (unit || "");
     return s + (unit === "m" ? " mln" : unit === "k" ? " tys." : "") + " £";
   }
-  /* Os pozioma z kwotami. Po polsku jednostka ("mln £") idzie do tytulu osi, a przy kreskach zostaja same liczby:
-     "200 tys. £" przy kazdej kresce nie miesci sie na telefonie. Po angielsku bez zmian ("£200k"). */
-  function gbpAxisX(unit, d) {
+  /* Os z kwotami. Po polsku jednostka ("mln £") idzie do tytulu osi, a przy kreskach zostaja same liczby:
+     "200 tys. £" przy kazdej kresce nie miesci sie na telefonie, a na osi pionowej zabiera miejsce wykresowi.
+     Po angielsku bez zmian ("£200k"). */
+  function gbpAxis(unit, d) {
     var div = unit === "m" ? 1e6 : 1e3;
     return {
       grid: { color: GRID }, beginAtZero: true,
@@ -83,7 +84,7 @@
         plugins: { tooltip: { callbacks: { label: function (c) { return gbp0(c.parsed.y); } } } },
         scales: {
           x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 12 } },
-          y: { grid: { color: GRID }, beginAtZero: true, ticks: { callback: function (v) { return gbp(num(v / 1e6, 1), "m"); } } }
+          y: gbpAxis("m", 1)
         }
       })
     });
@@ -99,7 +100,7 @@
         indexAxis: "y",
         plugins: { tooltip: { callbacks: { label: function (c) { return gbp0(c.parsed.x); } } } },
         scales: {
-          x: gbpAxisX("k"),
+          x: gbpAxis("k"),
           y: { grid: { display: false }, ticks: { font: { size: 10 } } }
         }
       })
@@ -116,7 +117,7 @@
         indexAxis: "y",
         plugins: { tooltip: { callbacks: { label: function (c) { return gbp0(c.parsed.x); } } } },
         scales: {
-          x: gbpAxisX("m", 1),
+          x: gbpAxis("m", 1),
           y: { grid: { display: false } }
         }
       })
@@ -139,7 +140,7 @@
         plugins: { tooltip: { callbacks: { label: function (c) {
           var s = seg[c.dataIndex]; return gbp0(s.revenue) + "  ·  " + num(s.customers) + " " + T().customers + "  ·  " + num(s.share) + "%"; } } } },
         scales: {
-          x: gbpAxisX("m", 1),
+          x: gbpAxis("m", 1),
           y: { grid: { display: false }, ticks: { font: { size: 10 } } }
         }
       })
