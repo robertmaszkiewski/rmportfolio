@@ -52,6 +52,6 @@ Make sure your web server (Nginx/Apache) serves `index.html` from that directory
 That's it — the shared `style.css` keeps everything consistent automatically.
 
 ## Data note
-`data.js` holds **aggregated** results only (monthly revenue, top products, country totals, RFM segments, cohort retention, returns rate) — not the raw 1.07M rows. Figures are computed with the same logic as the public Kaggle notebook, so the site and the notebook match to the pound (e.g. £19,645,072 product revenue; Champions = 69.2% of revenue).
+`data.js` holds **aggregated** results only (monthly revenue, top products, country totals, RFM segments, cohort retention, returns rate) — not the raw 1.07M rows. Figures are computed with the same logic as the public Kaggle notebook, so the site and the notebook match to the pound (e.g. £19,645,072 product revenue; Champions = 69.2% of the revenue that carries a Customer ID).
 ```
 ```
