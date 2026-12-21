@@ -186,7 +186,7 @@
         },
         options: baseOpts({
           plugins: { tooltip: { callbacks: { label: function (c) { return k(c.parsed.y) + " " + T().offences; } } } },
-          scales: { x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45, font: { size: 10 } } }, y: { grid: { color: GRID }, ticks: { callback: function (v) { return num(v / 1e6, 0) + T().mln; } } } }
+          scales: { x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 45, font: { size: 10 } } }, y: { grid: { color: GRID }, ticks: { callback: function (v) { return num(v / 1e6, 1) + T().mln; } } } }   // jedno miejsce: kreski stoja co 0,5 mln
         })
       });
     }
