@@ -96,6 +96,9 @@
   }
   function val(el) { var e = document.getElementById(el); return e ? e.value : null; }
   function fmt(n) { return n.toLocaleString(lang === "pl" ? "pl-PL" : "en-GB"); }
+  /* Os lat: rok to etykieta, nie liczba, wiec bez separatora tysiecy ("1960", nie "1,960").
+     Ten sam format daje tytul dymka. */
+  function yearTicks(step) { return { stepSize: step, format: { useGrouping: false } }; }
 
   /* WSPOLNA SIATKA LAT.
      Chart.js w trybie 'index' dopasowuje punkty po pozycji w tablicy, nie po roku.
@@ -245,7 +248,7 @@
       options: legendOn({
         responsive: true, maintainAspectRatio: false, parsing: false,
         interaction: { mode: "index", intersect: false },
-        scales: axes(T().year, T().asrY, { x: { type: "linear", ticks: { stepSize: 10 } } })
+        scales: axes(T().year, T().asrY, { x: { type: "linear", ticks: yearTicks(10) } })
       })
     });
   }
@@ -271,7 +274,7 @@
       options: legendOn({
         responsive: true, maintainAspectRatio: false, parsing: false,
         interaction: { mode: "index", intersect: false },
-        scales: axes(T().year, T().rateY, { x: { type: "linear", ticks: { stepSize: 10 } } })
+        scales: axes(T().year, T().rateY, { x: { type: "linear", ticks: yearTicks(10) } })
       })
     });
   }
@@ -305,7 +308,7 @@
         responsive: true, maintainAspectRatio: false, parsing: false,
         interaction: { mode: "index", intersect: false },
         scales: axes(T().year, metric === "asr" ? T().asrY : T().crudeY,
-                     { x: { type: "linear", ticks: { stepSize: 10 } } })
+                     { x: { type: "linear", ticks: yearTicks(10) } })
       })
     });
   }
@@ -402,7 +405,7 @@
         responsive: true, maintainAspectRatio: false, parsing: false,
         interaction: { mode: "index", intersect: false },
         scales: axes(T().year, T().covY, {
-          x: { type: "linear", min: 2008, max: 2024, ticks: { stepSize: 2 } },
+          x: { type: "linear", min: 2008, max: 2024, ticks: yearTicks(2) },
           y: { beginAtZero: true, max: 100 }
         })
       })
@@ -457,7 +460,7 @@
         responsive: true, maintainAspectRatio: false, parsing: false,
         interaction: { mode: "index", intersect: false },
         scales: axes(T().year, T().tfrY, {
-          x: { type: "linear", min: 1970, max: 2024, ticks: { stepSize: 10 } },
+          x: { type: "linear", min: 1970, max: 2024, ticks: yearTicks(10) },
           y: { beginAtZero: false }
         })
       })
@@ -537,7 +540,7 @@
         responsive: true, maintainAspectRatio: false, parsing: false,
         interaction: { mode: "index", intersect: false },
         scales: axes(T().year, T().youngRateY, {
-          x: { type: "linear", min: 1995, max: 2022, ticks: { stepSize: 5 } },
+          x: { type: "linear", min: 1995, max: 2022, ticks: yearTicks(5) },
           y: { beginAtZero: true }
         })
       })
@@ -647,7 +650,7 @@
       options: legendOn({
         responsive: true, maintainAspectRatio: false, parsing: false,
         interaction: { mode: "index", intersect: false },
-        scales: axes(T().year, T().oroY, { x: { type: "linear", ticks: { stepSize: 5 } },
+        scales: axes(T().year, T().oroY, { x: { type: "linear", ticks: yearTicks(5) },
                                            y: { beginAtZero: true } })
       })
     });
