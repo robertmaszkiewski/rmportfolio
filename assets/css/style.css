@@ -170,6 +170,14 @@ footer a{color:#fff;font-weight:600}
   .lang-seg{margin-left:0}
 }
 
+/* narrowest phones (320px): tighten the bar so the pill is not cut off */
+@media(max-width:359px){
+  .nav .container{padding:0 12px;gap:8px}
+  .brand{font-size:.85rem}
+  .nav .seg button{padding:6px 8px}
+  .nav-cta{padding:7px 10px}
+}
+
 /* wyjasnienie luk pod wykresem — luka zawsze ma powod, czytelnik ma go znac */
 .gap-note{display:none;font-size:.82rem;line-height:1.5;color:var(--ink-soft);margin-top:10px;padding:9px 12px;background:var(--bg-soft);border-left:3px solid var(--amber);border-radius:0 8px 8px 0}
 .gap-note b{color:var(--ink)}
