@@ -285,5 +285,6 @@
     LANG = next;
     renderCharts();
     LEGENDS.forEach(function (build) { build(); });
+    if (window.setCrimeNatLang) window.setCrimeNatLang(LANG);   /* part two, crime-nationality.js */
   };
 })();

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UK Crime — Where, What &amp; How it's resolved | Robert Maszkiewski</title>
-<meta name="description" content="Case study: where crime concentrates in England &amp; Wales (per capita), what types dominate, how the trend moved, and how few crimes end in a charge — using official Home Office and ONS open data.">
+<meta name="description" content="Case study: where crime concentrates in England &amp; Wales (per capita), what types dominate, how the trend moved, and how few crimes end in a charge, plus convictions by nationality 2020–2025 from the Ministry of Justice data released in December 2026.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -18,6 +18,13 @@
   .map-tip{font-weight:700}
   .map-tip span{font-weight:600;color:var(--ink-soft)}
   .map.sm{height:420px}
+  #convictions .src{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:999px;display:inline-block;margin-bottom:8px;background:#e8f1fb;color:#1c4f8a}
+  .how{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.9rem;color:var(--ink-soft)}
+  .how p{margin:0 0 7px}
+  .how b{color:var(--ink)}
+  .nat-controls{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+  .nat-controls button{font:inherit;font-size:.84rem;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink-soft);cursor:pointer}
+  .nat-controls button.active{background:#16335c;border-color:#16335c;color:#fff}
 </style>
 </head>
 <body>
@@ -45,7 +52,7 @@
     <div class="cs-meta">
       <span><b><span class="lang-en">Tools:</span><span class="lang-pl">Narzędzia:</span></b> Python (pandas, matplotlib) · GeoJSON / Leaflet</span>
       <span><b><span class="lang-en">Data:</span><span class="lang-pl">Dane:</span></b> Home Office &amp; ONS (Open Government Licence)</span>
-      <span><b><span class="lang-en">Period:</span><span class="lang-pl">Okres:</span></b> <span class="lang-en">Year ending March 2025</span><span class="lang-pl">Rok zakończony w marcu 2025</span></span>
+      <span><b><span class="lang-en">Period:</span><span class="lang-pl">Okres:</span></b> <span class="lang-en">Year ending March 2025; <a href="#convictions">convictions by nationality</a> 2020–2025</span><span class="lang-pl">Rok zakończony w marcu 2025; <a href="#convictions">skazania według narodowości</a> 2020–2025</span></span>
       <span><b><span class="lang-en">Links:</span><span class="lang-pl">Linki:</span></b> <a href="https://www.kaggle.com/code/robertmaszkiewski/uk-crime" target="_blank" rel="noopener"><span class="lang-en">Kaggle notebook</span><span class="lang-pl">Notebook Kaggle</span></a> · <a href="https://github.com/robertmaszkiewski/uk-crime-analysis" target="_blank" rel="noopener">GitHub</a></span>
     </div>
   </div>
@@ -64,7 +71,7 @@
         <li><span class="lang-en"><b>England &amp; Wales only</b> (43 territorial forces). Scotland and Northern Ireland use separate systems.</span><span class="lang-pl"><b>Tylko England &amp; Wales</b> (43 jednostki terytorialne). Scotland i Northern Ireland korzystają z odrębnych systemów.</span></li>
         <li><span class="lang-en"><b>Fraud is recorded centrally</b> (Action Fraud), not by local forces, so it's excluded from the per-area rates and reported separately.</span><span class="lang-pl"><b>Oszustwa są rejestrowane centralnie</b> (Action Fraud), a nie przez lokalne jednostki, więc są wyłączone ze wskaźników dla poszczególnych obszarów i raportowane osobno.</span></li>
         <li><span class="lang-en"><b>Rates use ONS mid-2024 resident population.</b> That distorts commuter/tourist hubs — most visibly the City of London (≈9k residents, huge daytime population), which is flagged, not headlined.</span><span class="lang-pl"><b>Wskaźniki korzystają z liczby ludności ONS na połowę 2024.</b> To zniekształca ośrodki dojazdów do pracy i turystyki — najwyraźniej City of London (≈9 tys. mieszkańców, ogromna populacja w ciągu dnia), które jest oznaczone, a nie eksponowane w nagłówku.</span></li>
-        <li><span class="lang-en"><b>No offender demographics.</b> UK open crime data contains no nationality or ethnicity of offenders, so this study makes no such claims — it would not be supportable from the data.</span><span class="lang-pl"><b>Brak danych demograficznych sprawców.</b> Otwarte dane o przestępczości w UK nie zawierają narodowości ani pochodzenia etnicznego sprawców, więc to opracowanie nie formułuje takich twierdzeń — nie dałoby się ich obronić na podstawie danych.</span></li>
+        <li><span class="lang-en"><b>Police records do not describe offenders.</b> The files used in part one say what happened, where and how it was resolved, not who did it. Nationality appears only after a conviction, in a separate source published in December 2026: see <a href="#convictions">part two</a>.</span><span class="lang-pl"><b>Zapisy policyjne nie opisują sprawców.</b> Pliki użyte w części pierwszej mówią, co się stało, gdzie i jak się skończyło, a nie kto to zrobił. Narodowość pojawia się dopiero po skazaniu, w osobnym źródle opublikowanym w grudniu 2026: patrz <a href="#convictions">część druga</a>.</span></li>
       </ul>
     </div>
   </div>
@@ -175,6 +182,110 @@
   </div>
 </section>
 
+<!-- PART TWO: CONVICTIONS BY NATIONALITY -->
+<section class="section-soft" id="convictions">
+  <div class="container">
+    <span class="phase"><span class="lang-en">Part two · After the verdict · added December 2026</span><span class="lang-pl">Część druga · Po wyroku · dodano w grudniu 2026</span></span>
+    <h2><span class="lang-en">Who is convicted: what the new nationality data shows</span><span class="lang-pl">Kto jest skazywany: co pokazują nowe dane o narodowości</span></h2>
+    <p class="muted" style="max-width:840px"><span class="lang-en">Part one counts crimes reported to the police, and those records say nothing about the offender. On 18 December 2026 the Ministry of Justice published something different: convictions on the Police National Computer by recorded nationality, for 2020–2025. It did so after the Information Commissioner ruled that the figures should be disclosed and the department withdrew its appeal. This part is computed from that file, not from the press coverage.</span><span class="lang-pl">Część pierwsza liczy przestępstwa zgłoszone policji, a te zapisy nic nie mówią o sprawcy. 18 grudnia 2026 Ministry of Justice opublikowało coś innego: skazania z policyjnego systemu Police National Computer według zapisanej narodowości, za lata 2020–2025. Stało się to po decyzji Information Commissioner, że dane trzeba ujawnić, i po wycofaniu odwołania przez ministerstwo. Ta część jest policzona z tego pliku, a nie z doniesień prasowych.</span></p>
+    <div class="kpis">
+      <div class="kpi"><div class="v"><span class="lang-en">148,756</span><span class="lang-pl">148&nbsp;756</span></div><div class="l"><span class="lang-en">Convictions in seven offence groups, 2025</span><span class="lang-pl">Skazania w siedmiu grupach przestępstw, 2025</span></div></div>
+      <div class="kpi"><div class="v"><span class="lang-en">84.8%</span><span class="lang-pl">84,8%</span></div><div class="l"><span class="lang-en">British nationality recorded</span><span class="lang-pl">Zapisana narodowość brytyjska</span></div></div>
+      <div class="kpi"><div class="v"><span class="lang-en">12.9%</span><span class="lang-pl">12,9%</span></div><div class="l"><span class="lang-en">Foreign nationality recorded</span><span class="lang-pl">Zapisana narodowość obca</span></div></div>
+      <div class="kpi"><div class="v"><span class="lang-en">2.3%</span><span class="lang-pl">2,3%</span></div><div class="l"><span class="lang-en">Nationality unknown</span><span class="lang-pl">Narodowość nieznana</span></div></div>
+    </div>
+    <div class="callout" style="margin-top:18px">
+      <strong><span class="lang-en">Read this before the charts</span><span class="lang-pl">Przeczytaj, zanim spojrzysz na wykresy</span></strong>
+      <ul style="margin:8px 0 0;padding-left:18px">
+        <li><span class="lang-en"><b>Convictions, not people.</b> Someone convicted three times is counted three times. If one hearing covered several offences, only the main one is counted.</span><span class="lang-pl"><b>Skazania, nie osoby.</b> Ktoś skazany trzy razy jest policzony trzy razy. Jeśli jedna rozprawa dotyczyła kilku przestępstw, liczy się tylko główne.</span></li>
+        <li><span class="lang-en"><b>Nationality as first recorded by the police,</b> not checked independently. A person recorded as foreign may also be British. Immigrants with British nationality may be recorded as British, so this is not a count of immigrants.</span><span class="lang-pl"><b>Narodowość zapisana przez policję jako pierwsza,</b> bez niezależnego sprawdzenia. Osoba zapisana jako cudzoziemiec może być też obywatelem brytyjskim. Imigranci z brytyjskim obywatelstwem mogą być zapisani jako Brytyjczycy, więc to nie jest liczba imigrantów.</span></li>
+        <li><span class="lang-en"><b>Seven offence groups only.</b> Fraud, public order and motoring offences are not in the file.</span><span class="lang-pl"><b>Tylko siedem grup przestępstw.</b> Oszustw, zakłócania porządku i przestępstw drogowych w pliku nie ma.</span></li>
+        <li><span class="lang-en"><b>Counts from 1 to 9 are hidden</b> to protect identities. They are left out here, never guessed, so totals for single nationalities are minimums.</span><span class="lang-pl"><b>Liczby od 1 do 9 są ukryte,</b> żeby chronić tożsamość. Tutaj są pominięte, a nie zgadywane, więc sumy dla pojedynczych narodowości to wartości minimalne.</span></li>
+      </ul>
+    </div>
+
+    <div class="chart-grid" style="margin-top:28px">
+      <div class="panel">
+        <span class="src"><span class="lang-en">convictions</span><span class="lang-pl">skazania</span></span>
+        <h3><span class="lang-en">Share by type of offence, 2025</span><span class="lang-pl">Udział według rodzaju przestępstwa, 2025</span></h3>
+        <div class="sub"><span class="lang-en">Foreign nationals account for 12.9% overall, from 9.0% of violence to 16.0% of drug offences.</span><span class="lang-pl">Cudzoziemcy to 12,9% ogółu, od 9,0% przy przemocy do 16,0% przy narkotykach.</span></div>
+        <div class="chart-wrap" style="height:320px"><canvas id="natShare"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>How it is computed:</b> total minus British minus unknown. All three are published in full for each group, so nothing is estimated. <b>Something to hold it against:</b> the Migration Observatory at Oxford estimates that by 2025 roughly 13.5% of adults were non-citizens. By its reading, non-citizens' share of convictions and of prisoners is about the same as their share of adults, and lower once age is taken into account, because they are younger on average. <b>Limit:</b> that population figure is an estimate with its own error, and it covers all adults, while these are seven offence groups.</p>
+          <p class="lang-pl"><b>Jak to policzone:</b> ogółem minus Brytyjczycy minus nieznane. Wszystkie trzy liczby są opublikowane w całości dla każdej grupy, więc nic nie jest szacowane. <b>Do czego to przyłożyć:</b> Migration Observatory z Oksfordu szacuje, że w 2025 około 13,5% dorosłych nie miało obywatelstwa brytyjskiego. Według tej analizy udział cudzoziemców w skazaniach i wśród więźniów jest mniej więcej taki jak ich udział wśród dorosłych, a po uwzględnieniu wieku niższy, bo są przeciętnie młodsi. <b>Ograniczenie:</b> ta liczba ludności to szacunek z własnym błędem i obejmuje wszystkich dorosłych, a tu jest siedem grup przestępstw.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src"><span class="lang-en">convictions</span><span class="lang-pl">skazania</span></span>
+        <h3><span class="lang-en">How the share changed, 2020–2025</span><span class="lang-pl">Jak zmieniał się udział, 2020–2025</span></h3>
+        <div class="sub"><span class="lang-en">Six groups together: from 11.5% to 13.6%. Foreign convictions rose by 70%, British ones by 39%.</span><span class="lang-pl">Sześć grup razem: z 11,5% do 13,6%. Skazania cudzoziemców wzrosły o 70%, Brytyjczyków o 39%.</span></div>
+        <div class="chart-wrap" style="height:320px"><canvas id="natTrend"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>In numbers:</b> foreign 10,008 → 16,976, British 75,421 → 105,117. <b>Why six groups:</b> the violence group cannot be compared over time, see the chart below. <b>What it does not say:</b> why. 2020 was a pandemic year with courts half shut, so both start low. The file holds no population figures, so how much of the rise comes from more foreign nationals in the country and how much from anything else cannot be read from it.</p>
+          <p class="lang-pl"><b>W liczbach:</b> cudzoziemcy 10&nbsp;008 → 16&nbsp;976, Brytyjczycy 75&nbsp;421 → 105&nbsp;117. <b>Dlaczego sześć grup:</b> grupy przemocy nie da się porównać w czasie, patrz wykres niżej. <b>Czego to nie mówi:</b> dlaczego. Rok 2020 to pandemia i na wpół zamknięte sądy, więc obie liczby startują nisko. W pliku nie ma danych o ludności, więc nie da się z niego odczytać, ile wzrostu to większa liczba cudzoziemców w kraju, a ile coś innego.</p>
+        </div>
+      </div>
+
+      <div class="panel full">
+        <span class="src"><span class="lang-en">convictions</span><span class="lang-pl">skazania</span></span>
+        <h3><span class="lang-en">Which nationalities, by number of convictions, 2025</span><span class="lang-pl">Które narodowości, według liczby skazań, 2025</span></h3>
+        <div class="sub"><span class="lang-en">Most convictions after British (126,152): Romania 2,723, Albania 1,983, Poland 1,436, Ireland 1,033, India 689. Choose a type of offence below.</span><span class="lang-pl">Najwięcej skazań po Brytyjczykach (126&nbsp;152): Rumunia 2723, Albania 1983, Polska 1436, Irlandia 1033, Indie 689. Rodzaj przestępstwa wybierzesz niżej.</span></div>
+        <div class="nat-controls"><button id="natBtn-all" onclick="setNatGroup('all')"><span class="lang-en">All seven</span><span class="lang-pl">Wszystkie siedem</span></button><button id="natBtn-violence" onclick="setNatGroup('violence')"><span class="lang-en">Violence</span><span class="lang-pl">Przemoc</span></button><button id="natBtn-sexual" onclick="setNatGroup('sexual')"><span class="lang-en">Sexual</span><span class="lang-pl">Seksualne</span></button><button id="natBtn-robbery" onclick="setNatGroup('robbery')"><span class="lang-en">Robbery</span><span class="lang-pl">Rozbój</span></button><button id="natBtn-theft" onclick="setNatGroup('theft')"><span class="lang-en">Theft</span><span class="lang-pl">Kradzież</span></button><button id="natBtn-damage" onclick="setNatGroup('damage')"><span class="lang-en">Damage</span><span class="lang-pl">Zniszczenie</span></button><button id="natBtn-drugs" onclick="setNatGroup('drugs')"><span class="lang-en">Drugs</span><span class="lang-pl">Narkotyki</span></button><button id="natBtn-weapons" onclick="setNatGroup('weapons')"><span class="lang-en">Weapons</span><span class="lang-pl">Broń</span></button></div>
+        <div class="chart-wrap" style="height:460px"><canvas id="natTop"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>What stands out is the mix:</b> about 91% of Albanian convictions are for drugs. For Romania 68% are theft and for Ireland 63%. Polish convictions are spread out: 30% drugs, 28% theft. <b>What this ranking is not:</b> a ranking of how likely people of a nationality are to offend. Large communities have more convictions because they have more people. The next box explains why no rate per head is shown.</p>
+          <p class="lang-pl"><b>Wyróżnia się struktura:</b> około 91% skazań Albańczyków dotyczy narkotyków. U Rumunów 68% to kradzieże, u Irlandczyków 63%. Skazania Polaków są rozłożone: 30% narkotyki, 28% kradzieże. <b>Czym ten ranking nie jest:</b> rankingiem tego, jak skłonni do przestępstw są ludzie danej narodowości. Duże społeczności mają więcej skazań, bo jest ich więcej. Ramka niżej wyjaśnia, dlaczego nie podaję wskaźnika na głowę.</p>
+        </div>
+      </div>
+
+      <div class="panel full">
+        <h3><span class="lang-en">Why there is no "crimes per head" ranking here</span><span class="lang-pl">Dlaczego nie ma tu rankingu „na głowę”</span></h3>
+        <div class="how" style="border-top:0;margin-top:4px;padding-top:0">
+          <p class="lang-en">It is the obvious next question. The Ministry of Justice says these figures are not suitable for population rates or for comparing nationalities, and the data shows why. <b>An example:</b> the 2021 Census counted 2,130 residents holding a Somali passport. The same year has at least 337 convictions recorded under Somali nationality. Dividing one by the other gives 16 convictions per 100 people, a figure that says more about passports than about crime: 8.0 million residents held no passport at all, anyone with a British passport was counted as British, and one person can be convicted several times. Age and sex, which matter a great deal in crime, are not in the file either. A rate built on that would look exact and be wrong.</p>
+          <p class="lang-pl">To oczywiste następne pytanie. Ministry of Justice pisze, że te liczby nie nadają się do wskaźników na mieszkańca ani do porównywania narodowości, a dane pokazują dlaczego. <b>Przykład:</b> Spis 2021 naliczył 2130 mieszkańców z somalijskim paszportem. W tym samym roku jest co najmniej 337 skazań zapisanych pod narodowością somalijską. Podzielenie jednego przez drugie daje 16 skazań na 100 osób, czyli liczbę, która mówi więcej o paszportach niż o przestępczości: 8,0 mln mieszkańców nie miało żadnego paszportu, każdy z brytyjskim paszportem był policzony jako Brytyjczyk, a jedna osoba może być skazana kilka razy. W pliku nie ma też wieku ani płci, które w przestępczości znaczą bardzo dużo. Wskaźnik zbudowany na czymś takim wyglądałby dokładnie i byłby błędny.</p>
+        </div>
+      </div>
+
+      <div class="panel full">
+        <span class="src"><span class="lang-en">convictions</span><span class="lang-pl">skazania</span></span>
+        <h3><span class="lang-en">Inside the groups: every offence with at least 1,000 convictions, 2025</span><span class="lang-pl">Wewnątrz grup: każde przestępstwo z co najmniej 1000 skazań, 2025</span></h3>
+        <div class="sub"><span class="lang-en">Highest foreign share: theft from the person 32.4%, supplying class B drugs 31.4%, sexual assault on a female 28.6%. Lowest: assault with actual bodily harm 7.6%.</span><span class="lang-pl">Najwyższy udział cudzoziemców: kradzież przy osobie, np. kieszonkowa, 32,4%, handel narkotykami klasy B 31,4%, napaść seksualna na kobietę 28,6%. Najniższy: pobicie z uszczerbkiem na zdrowiu 7,6%.</span></div>
+        <div class="chart-wrap" style="height:640px"><canvas id="natCodes"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Why this way:</b> the list is set by size, not picked: all 21 offences with at least 1,000 convictions and complete figures. Theft from a vehicle also passes 1,000 but its "unknown" figure is hidden, so it is left out. <b>What it shows:</b> group averages hide large differences. Sexual offences stand at 15.8% as a group, but within them sexual assault on a female is at 28.6% and sexual grooming at 8.6%. <b>Limit:</b> the grey part is unknown nationality. The publisher says there is no basis for treating it as foreign.</p>
+          <p class="lang-pl"><b>Dlaczego tak:</b> o liście decyduje wielkość, a nie wybór: to wszystkie 21 przestępstw z co najmniej 1000 skazań i kompletnymi liczbami. Kradzież z pojazdu też przekracza 1000, ale jej liczba „nieznanych” jest ukryta, więc jest pominięta. <b>Co pokazuje:</b> średnie w grupach ukrywają duże różnice. Przestępstwa seksualne jako grupa to 15,8%, ale wśród nich napaść seksualna na kobietę ma 28,6%, a uwodzenie nieletnich 8,6%. <b>Ograniczenie:</b> szara część to narodowość nieznana. Wydawca pisze, że nie ma podstaw, by uznawać ją za obcą.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src"><span class="lang-en">convictions</span><span class="lang-pl">skazania</span></span>
+        <h3><span class="lang-en">A trap in the data: the fall in violence is not real</span><span class="lang-pl">Pułapka w danych: spadek przemocy nie jest prawdziwy</span></h3>
+        <div class="sub"><span class="lang-en">Convictions for violence seem to fall from 34,711 to 24,114. Two offences explain all of it; everything else rose from 15,417 to 23,435.</span><span class="lang-pl">Skazania za przemoc pozornie spadają z 34&nbsp;711 do 24&nbsp;114. Całość wyjaśniają dwa przestępstwa; reszta wzrosła z 15&nbsp;417 do 23&nbsp;435.</span></div>
+        <div class="chart-wrap" style="height:320px"><canvas id="natBreak"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>What happened:</b> assault of an emergency worker went from 12,918 to 329, breach of a restraining order from 6,376 to 350. Two common offences do not vanish like that. A change in how they are coded is the likely reason, but the publication does not mention it and I could not confirm it. <b>Why it matters:</b> any claim about a trend in violence taken from this file is unsafe, in either direction. That is why the trend chart leaves the group out.</p>
+          <p class="lang-pl"><b>Co się stało:</b> napaści na pracownika służb ratunkowych spadły z 12&nbsp;918 do 329, złamania zakazu zbliżania się z 6376 do 350. Dwa częste przestępstwa tak nie znikają. Prawdopodobnie zmieniło się ich kodowanie, ale publikacja o tym nie wspomina i nie udało mi się tego potwierdzić. <b>Dlaczego to ważne:</b> każda teza o trendzie przemocy wzięta z tego pliku jest niepewna, w obie strony. Dlatego wykres trendu pomija tę grupę.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src"><span class="lang-en">prison count</span><span class="lang-pl">stan więzień</span></span>
+        <h3><span class="lang-en">A second source: people in prison, 30 September 2026</span><span class="lang-pl">Drugie źródło: osoby w więzieniu, 30 września 2026</span></h3>
+        <div class="sub"><span class="lang-en">10,217 of 87,712 prisoners are foreign nationals: 11.6%. Albania, Ireland, Poland and Romania come first.</span><span class="lang-pl">10&nbsp;217 z 87&nbsp;712 więźniów to cudzoziemcy: 11,6%. Na początku są Albania, Irlandia, Polska i Rumunia.</span></div>
+        <div class="chart-wrap" style="height:320px"><canvas id="natPrison"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> Ministry of Justice prison statistics. These are people, not convictions, from a different computer system, so it is a separate check on the overall level. <b>Worth knowing:</b> foreign nationals are 21.2% of those held on remand but 9.0% of those serving a sentence. The Migration Observatory puts them at 18.7% of people entering prison in 2025 and explains the gap by bail, which non-citizens are granted less often. Which of these figures gets quoted changes the picture a lot.</p>
+          <p class="lang-pl"><b>Dane:</b> statystyki więzienne Ministry of Justice. To osoby, a nie skazania, i inny system komputerowy, więc jest to osobne sprawdzenie ogólnego poziomu. <b>Warto wiedzieć:</b> cudzoziemcy to 21,2% osób w areszcie, ale 9,0% odbywających wyrok. Migration Observatory podaje, że wśród osób trafiających do więzienia w 2025 było ich 18,7%, i tłumaczy różnicę tym, że cudzoziemcom rzadziej przyznaje się zwolnienie do czasu procesu. To, którą z tych liczb się cytuje, mocno zmienia obraz.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="muted" style="margin-top:22px;font-size:.9rem;max-width:980px"><span class="lang-en"><b>Sources:</b> <a href="https://www.gov.uk/government/publications/pnc-conviction-data-by-nationality-adhoc-2020-2025" target="_blank" rel="noopener">Ministry of Justice, PNC conviction data by nationality 2020–2025</a> and its <a href="https://www.gov.uk/government/news/conviction-data-by-nationality-fact-sheet" target="_blank" rel="noopener">fact sheet</a>; <a href="https://www.gov.uk/government/statistics/offender-management-statistics-quarterly-april-to-june-2026" target="_blank" rel="noopener">prison population, 30 September 2026</a>; <a href="https://www.nomisweb.co.uk/datasets/c2021ts013" target="_blank" rel="noopener">Census 2021, passports held</a>; <a href="https://migrationobservatory.ox.ac.uk/resources/briefings/migrants-and-crime-in-the-uk/" target="_blank" rel="noopener">Migration Observatory, Migrants and Crime in the UK (August 2026)</a>. <a href="https://github.com/robertmaszkiewski/uk-crime-analysis/blob/main/analysis/nationality.py" target="_blank" rel="noopener">Code →</a></span><span class="lang-pl"><b>Źródła:</b> <a href="https://www.gov.uk/government/publications/pnc-conviction-data-by-nationality-adhoc-2020-2025" target="_blank" rel="noopener">Ministry of Justice, skazania z PNC według narodowości 2020–2025</a> wraz z <a href="https://www.gov.uk/government/news/conviction-data-by-nationality-fact-sheet" target="_blank" rel="noopener">objaśnieniem</a>; <a href="https://www.gov.uk/government/statistics/offender-management-statistics-quarterly-april-to-june-2026" target="_blank" rel="noopener">populacja więzienna, 30 września 2026</a>; <a href="https://www.nomisweb.co.uk/datasets/c2021ts013" target="_blank" rel="noopener">Spis 2021, posiadane paszporty</a>; <a href="https://migrationobservatory.ox.ac.uk/resources/briefings/migrants-and-crime-in-the-uk/" target="_blank" rel="noopener">Migration Observatory, Migrants and Crime in the UK (sierpień 2026)</a>. <a href="https://github.com/robertmaszkiewski/uk-crime-analysis/blob/main/analysis/nationality.py" target="_blank" rel="noopener">Kod →</a></span></p>
+  </div>
+</section>
+
 <!-- IMPLICATIONS -->
 <section class="section-soft">
   <div class="container">
@@ -221,6 +332,7 @@
       <li><span class="lang-en"><strong>Raw counts mislead.</strong> London records the most crime because it has the most people; per 1,000 residents the highest rates are in <strong>Cleveland, West Yorkshire and Greater Manchester</strong>.</span><span class="lang-pl"><strong>Surowe liczby wprowadzają w błąd.</strong> London rejestruje najwięcej przestępstw, bo ma najwięcej ludzi; na 1000 mieszkańców najwyższe wskaźniki są w <strong>Cleveland, West Yorkshire i Greater Manchester</strong>.</span></li>
       <li><span class="lang-en"><strong>Two crime types dominate</strong> — violence (37%) and theft (33%) — and <strong>shoplifting is rising fast</strong> (+54% in two years).</span><span class="lang-pl"><strong>Dwa typy przestępstw dominują</strong> — przemoc (37%) i kradzież (33%) — a <strong>kradzieże sklepowe szybko rosną</strong> (+54% w dwa lata).</span></li>
       <li><span class="lang-en"><strong>Most crimes go unresolved:</strong> only <strong>8.6%</strong> end in a charge; ~40% close with no suspect identified.</span><span class="lang-pl"><strong>Większość przestępstw pozostaje nierozwiązana:</strong> tylko <strong>8,6%</strong> kończy się postawieniem zarzutów; ~40% umarza się bez ustalenia podejrzanego.</span></li>
+      <li><span class="lang-en"><strong>Convictions by nationality</strong> (part two): 84.8% British, 12.9% foreign, 2.3% unknown in 2025. The foreign share differs a lot by offence, from 7.6% to 32.4%, and this file cannot say who is more likely to offend.</span><span class="lang-pl"><strong>Skazania według narodowości</strong> (część druga): 84,8% Brytyjczycy, 12,9% cudzoziemcy, 2,3% nieznane w 2025. Udział cudzoziemców mocno zależy od przestępstwa, od 7,6% do 32,4%, a z tego pliku nie wynika, kto jest bardziej skłonny do przestępstw.</span></li>
       <li><span class="lang-en"><strong>Lesson:</strong> the numbers are only as honest as their caveats — population denominators, central fraud recording, and "recorded ≠ actual" all change the read.</span><span class="lang-pl"><strong>Lekcja:</strong> liczby są tak uczciwe, jak ich zastrzeżenia — mianowniki liczby ludności, centralne rejestrowanie oszustw i zasada „rejestrowane ≠ rzeczywiste” zmieniają odczyt.</span></li>
     </ul>
     <h3 style="margin-top:34px"><span class="lang-en">Recommended next steps — what · who · when</span><span class="lang-pl">Rekomendowane kolejne kroki — co · kto · kiedy</span></h3>
@@ -252,6 +364,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="../assets/js/crime-data.js"></script>
 <script src="../assets/js/crime-corr.js"></script>
-<script src="../assets/js/crime-dashboard.js"></script>
+<script src="../assets/js/crime-nationality-data.js"></script>
+<script src="../assets/js/crime-nationality.js"></script>
+<script src="../assets/js/crime-dashboard.js?v=2"></script>
 </body>
 </html>
