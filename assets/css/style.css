@@ -84,7 +84,8 @@ section{padding:64px 0}
 .card-metrics{display:flex;flex-wrap:wrap;gap:14px 18px;margin:14px 0 18px}
 .card-metrics div{flex:1 1 0;max-width:max-content;font-size:.85rem;color:var(--muted)}
 .card-metrics b{display:block;font-size:1.3rem;color:var(--ink);font-weight:800}
-.card-foot{margin-top:auto;display:flex;gap:14px;align-items:center}
+.card-foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card-foot .btn{white-space:nowrap;padding-left:12px;padding-right:12px}
 .card.soon{opacity:.72}
 .card.soon .card-foot{color:var(--muted)}
 .spark{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--green),#7fd1a8);margin-top:4px}

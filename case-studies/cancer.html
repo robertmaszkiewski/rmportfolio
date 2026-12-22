@@ -50,14 +50,14 @@
       <span class="lang-pl">Liczba rośnie. Niebezpieczeństwo maleje.</span>
     </h1>
     <p class="lede">
-      <span class="lang-en">In 1999, Britain lost about 126,000 people a year to the twenty cancers tracked here. By 2023 the figure was 143,000 — fourteen per cent worse. Divide by the population and the rate barely stirs: <strong>214.0 per 100,000</strong> in 1999, <strong>208.7</strong> in 2023. A quarter of a century of oncology, and the number moved by two and a half per cent.<br><br>Both of those readings are true. Both are useless. The population aged underneath them, and cancer is overwhelmingly a disease of being old — so a country can get dramatically better at cancer while burying more people every year. Correct for age and Britain's picture transforms: stomach cancer down <strong>87%</strong>, cervical cancer down <strong>78%</strong>, breast cancer down <strong>54%</strong>. Meanwhile liver cancer has nearly doubled and pancreatic cancer has barely moved in forty years.<br><br>This is 56 years of that story, rebuilt from the raw records.</span>
+      <span class="lang-en">In 1999, nineteen of the cancers tracked here killed about 126,000 people in Britain. In 2023 the same nineteen killed 137,000: nine per cent more. Divide by the population and the story flips: <strong>214.0 per 100,000</strong> in 1999, <strong>199.3</strong> in 2023, a fall of seven per cent. (The twentieth, liver cancer, is left out here because its British series only starts in 2001.)<br><br>Both of those readings are true. Both are useless. The population aged underneath them, and cancer is overwhelmingly a disease of being old — so a country can get dramatically better at cancer while burying more people every year. Correct for age and those nineteen cancers are down not seven per cent but <strong>27%</strong>. Over the whole record, stomach cancer is down <strong>87%</strong>, cervical cancer down <strong>78%</strong>, breast cancer down <strong>54%</strong> from its peak. Meanwhile liver cancer has nearly doubled and pancreatic cancer has barely moved in forty years.<br><br>This is 56 years of that story, rebuilt from the raw records.</span>
       <span class="lang-pl">W 1999 roku Polska traciła około 67 tysięcy osób rocznie na dwadzieścia nowotworów, które tu śledzimy. W 2023 — już <strong>86,5 tysiąca</strong>. Podziel przez populację, a współczynnik rośnie ze <strong>175,7</strong> do <strong>223,2 na 100 tysięcy</strong>. Wzrost o <strong>27%</strong>. Wygląda jak przegrywana wojna.<br><br>To odczyt prawdziwy i zarazem bezużyteczny. Pod spodem populacja się zestarzała, a rak jest w przytłaczającej mierze chorobą wieku — więc kraj może radzić sobie coraz lepiej i jednocześnie chować coraz więcej ludzi. Po korekcie na wiek obraz Polski odwraca się: rak żołądka w dół o <strong>82%</strong>, szyjki macicy o <strong>63%</strong>, trzonu macicy o <strong>51%</strong>. Ale rak prostaty jest wciąż przy swoim szczycie, a jelito grube zatrzymało się w pół drogi.<br><br>To 56 lat tej historii, odbudowane z surowych rekordów.</span>
     </p>
     <div class="cs-meta">
       <span><b>Tools:</b> Python (pandas, pyarrow) · Chart.js</span>
       <span><b>Data:</b> WHO Mortality Database (ICD-8/9/10) · UN World Population Prospects 2024 · IARC GLOBOCAN 2024</span>
       <span><b>Period:</b> 1968–2050</span>
-      <span><b>Links:</b> <a href="https://github.com/robertmaszkiewski/global-cancer-trends-analysis" target="_blank" rel="noopener">GitHub</a></span>
+      <span><b>Links:</b> <a href="https://www.kaggle.com/code/robertmaszkiewski/cancer-the-number-went-up-did-the-danger" target="_blank" rel="noopener">Kaggle notebook</a> · <a href="https://github.com/robertmaszkiewski/global-cancer-trends-analysis" target="_blank" rel="noopener">GitHub</a></span>
     </div>
   </div>
 </header>
@@ -91,7 +91,7 @@
     <h2><span class="lang-en">Britain, once you correct for age</span><span class="lang-pl">Polska, po korekcie na wiek</span></h2>
 
     <div class="kpis lang-en">
-      <div class="kpi bad"><div class="v">−2.5%</div><div class="l">All the crude death rate moved in 24 years: 214.0 → 208.7 per 100,000. Barely a flicker.</div></div>
+      <div class="kpi"><div class="v">−27%</div><div class="l">Death rate from the same 19 cancers, 1999–2023, corrected for age. The crude rate shows only −7%, and the number of deaths rose 9%.</div></div>
       <div class="kpi"><div class="v">−87%</div><div class="l">Stomach cancer since 1968. No screening programme. No blockbuster drug.</div></div>
       <div class="kpi"><div class="v">−78%</div><div class="l">Cervical cancer — the clearest fingerprint of a screening programme in the whole dataset</div></div>
       <div class="kpi"><div class="v">−54%</div><div class="l">Breast cancer, from its 1986 peak — while more women than ever are diagnosed with it</div></div>
@@ -200,7 +200,7 @@
       <div class="panel">
         <h3><span class="lang-en">Why age is the whole ballgame</span><span class="lang-pl">Dlaczego wiek jest tu wszystkim</span></h3>
         <p class="muted">
-          <span class="lang-en">This is the curve that explains everything above. Cancer risk barely exists before 40, then climbs almost vertically. Which means a country's crude cancer rate is, to a first approximation, a measurement of how many old people live in it. Britain's median age rose by roughly a decade over this period. That alone is enough to hold the crude rate flat while the real risk halves.</span>
+          <span class="lang-en">This is the curve that explains everything above. Cancer risk barely exists before 40, then climbs almost vertically. Which means a country's crude cancer rate is, to a first approximation, a measurement of how many old people live in it. Between 1999 and 2023 the share of Britons aged 65 and over grew from 15.9% to 19.2%. That is why a 27% fall in the age-standardised rate, for the same nineteen cancers, shows up as only 7% in the crude one.</span>
           <span class="lang-pl">To krzywa, która tłumaczy wszystko powyżej. Ryzyko raka przed czterdziestką praktycznie nie istnieje, a potem rośnie niemal pionowo. Czyli surowy współczynnik kraju jest — w pierwszym przybliżeniu — pomiarem tego, ilu mieszka w nim starych ludzi. Polska zestarzała się w tym okresie gwałtowniej niż Zachód. To samo w zupełności wystarczy, by surowy współczynnik piął się w górę, podczas gdy realne ryzyko spada.</span>
         </p>
         <div class="ctrls">
@@ -530,6 +530,7 @@
     <p class="muted">© <span id="yr">2026</span> Robert Maszkiewski · <span class="lang-en">Data analyst</span><span class="lang-pl">Analityk danych</span></p>
     <div class="foot-links">
       <a href="../index.html"><span class="lang-en">Portfolio</span><span class="lang-pl">Portfolio</span></a>
+      <a href="https://www.kaggle.com/code/robertmaszkiewski/cancer-the-number-went-up-did-the-danger" target="_blank" rel="noopener">Kaggle</a>
       <a href="https://github.com/robertmaszkiewski/global-cancer-trends-analysis" target="_blank" rel="noopener">GitHub</a>
       <a href="https://www.linkedin.com/in/robert-maszkiewski" target="_blank" rel="noopener">LinkedIn</a>
     </div>
