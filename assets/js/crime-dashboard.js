@@ -19,7 +19,7 @@
       per1000: "per 1,000 residents",
       thousand: "1,000", mln: "M", tys: "k", axisMln: "", axisPrice: "",
       crimes: "crimes", offences: "offences", na: "n/a", noData: "no data",
-      legendTitle: "Crimes / 1,000:", cityNote: "City of London ≈ 607 (resident-pop artifact)",
+      legendTitle: "Crimes / 1,000:", cityNote: "City of London ≈ 560 (resident-pop artifact)",
       priceBands: ["<£200k", "£200–275k", "£275–350k", "£350–450k", "£450–600k", "£600k+"],
       medianPrice: "Median house price",
       crimeRate: "Crime per 1,000 residents",
@@ -31,7 +31,7 @@
       per1000: "na 1000 mieszkańców",
       thousand: "1000", mln: " mln", tys: " tys.", axisMln: "mln przestępstw", axisPrice: " (tys. £)",
       crimes: "przestępstw", offences: "przestępstw", na: "b.d.", noData: "brak danych",
-      legendTitle: "Przestępstwa / 1000:", cityNote: "City of London ≈ 607 (artefakt liczby mieszkańców)",
+      legendTitle: "Przestępstwa / 1000:", cityNote: "City of London ≈ 560 (artefakt liczby mieszkańców)",
       priceBands: ["<200 tys. £", "200–275 tys. £", "275–350 tys. £", "350–450 tys. £", "450–600 tys. £", "600+ tys. £"],
       medianPrice: "Mediana ceny domu",
       crimeRate: "Przestępstwa na 1000 mieszkańców",
@@ -262,17 +262,18 @@
   }
   renderCharts();
 
+  var NODATA = "#c4cad6";   /* wyraznie szary: jasny odcien wygladal jak najnizszy wskaznik */
   function ladChoropleth(elId, legId, field, bins, scale, labels) {
     if (!window.L || !window.LAD_GEO || !document.getElementById(elId)) return;
     var map = L.map(elId, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, dragging: false, doubleClickZoom: false, keyboard: false });
-    function col(v) { if (v == null) return "#e6ebf2"; for (var i = 0; i < bins.length; i++) if (v < bins[i]) return scale[i]; return scale[scale.length - 1]; }
+    function col(v) { if (v == null) return NODATA; for (var i = 0; i < bins.length; i++) if (v < bins[i]) return scale[i]; return scale[scale.length - 1]; }
     var layer = L.geoJSON(window.LAD_GEO, {
       style: function (f) { return { fillColor: col(f.properties[field]), weight: 0.3, color: "#fff", fillOpacity: 0.9 }; },
       onEachFeature: function (f, l) { var p = f.properties; l.bindTooltip(function () { return '<div class="map-tip">' + p.name + '<br><span>' + (p.rate == null ? T().noData : (num(p.rate) + "/" + T().thousand + " · " + gbpK(Math.round(p.price / 1000)))) + '</span></div>'; }, { sticky: true }); }
     }).addTo(map);
     try { map.fitBounds(layer.getBounds(), { padding: [6, 6] }); } catch (e) { }
     var leg = document.getElementById(legId);
-    if (leg) legend(function () { var lab = labels(), h = ""; for (var i = 0; i < scale.length; i++) h += '<span><i style="background:' + scale[i] + '"></i>' + lab[i] + '</span>'; leg.innerHTML = h; });
+    if (leg) legend(function () { var lab = labels(), h = ""; for (var i = 0; i < scale.length; i++) h += '<span><i style="background:' + scale[i] + '"></i>' + lab[i] + '</span>'; h += '<span><i style="background:' + NODATA + '"></i>' + T().noData + '</span>'; leg.innerHTML = h; });
   }
   var SC_CRIME = ["#eef4fb", "#cfe0f2", "#9fc0e2", "#6f9fd0", "#447cbb", "#16335c"];
   var SC_PRICE = ["#eaf5f0", "#c7e7d8", "#9ad4bd", "#67bd9d", "#3f9e7f", "#155c47"];
