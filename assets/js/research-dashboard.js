@@ -54,7 +54,7 @@
       cont: { Africa: "Africa", Asia: "Asia", Americas: "Americas", Europe: "Europe", Oceania: "Oceania" },
       scale: { fossil: "Fossil CO₂ emissions", absorbed: "Taken up by land and ocean", all_wood: "Carbon in all harvested wood", long_lived: "Into sawnwood and panels" },
       mean8110: "1981–2010 mean", trendTo: "trend from that year to 2026", band2se: "± 2 standard errors", perDecade: "million km² per decade", startYear: "start year",
-      ant: "Antarctica", grn: "Greenland", gtYr: "Gt a year", gauges: "tide gauges", mmYr: "mm a year",
+      ant: "Antarctica", grn: "Greenland", gtYr: "Gt a year", gauges: "tide gauges", mmYr: "mm a year", orLess: "or less,", orMore: "or more,",
       rLevels: "Raw levels", rDetr: "Trend removed", rDiff: "Year-to-year change", rAxis: "correlation r",
       tg: { arctic_ice_sept: "Arctic sea ice, September", antarctic_ice_annual: "Antarctic sea ice, annual", greenland_mass_gt: "Greenland ice mass",
             antarctica_mass_gt: "Antarctic ice mass", sea_level_mm: "Sea level", temp_global_c: "Global temperature" },
@@ -97,7 +97,7 @@
       cont: { Africa: "Afryka", Asia: "Azja", Americas: "Ameryki", Europe: "Europa", Oceania: "Oceania" },
       scale: { fossil: "Emisje CO₂ z paliw kopalnych", absorbed: "Pochłonięte przez lądy i oceany", all_wood: "Węgiel w całym ściętym drewnie", long_lived: "Do tarcicy i płyt" },
       mean8110: "średnia 1981–2010", trendTo: "trend od danego roku do 2026", band2se: "± 2 błędy standardowe", perDecade: "mln km² na dekadę", startYear: "rok startowy",
-      ant: "Antarktyda", grn: "Grenlandia", gtYr: "Gt rocznie", gauges: "mareografów", mmYr: "mm rocznie",
+      ant: "Antarktyda", grn: "Grenlandia", gtYr: "Gt rocznie", gauges: "mareografów", mmYr: "mm rocznie", orLess: "i mniej,", orMore: "i więcej,",
       rLevels: "Surowe poziomy", rDetr: "Po usunięciu trendu", rDiff: "Zmiany rok do roku", rAxis: "korelacja r",
       tg: { arctic_ice_sept: "Lód morski Arktyki, wrzesień", antarctic_ice_annual: "Lód morski Antarktyki, rocznie", greenland_mass_gt: "Masa lodu Grenlandii",
             antarctica_mass_gt: "Masa lodu Antarktydy", sea_level_mm: "Poziom mórz", temp_global_c: "Temperatura globalna" },
@@ -479,7 +479,9 @@
           borderRadius: 2, categoryPercentage: 1, barPercentage: 0.94 }] },
       options: { responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false }, tooltip: { callbacks: {
-          title: function (items) { var i = items[0].dataIndex; return f(H.hist_edges[i], 0, true) + " … " + f(H.hist_edges[i + 1], 0, true) + " " + T.mmYr; },
+          title: function (items) {   /* the end bars also hold what lies beyond the scale */
+            var i = items[0].dataIndex, lo = f(H.hist_edges[i], 0, true), hi = f(H.hist_edges[i + 1], 0, true);
+            return (i === 0 ? hi + " " + T.orLess : i === H.hist.length - 1 ? lo + " " + T.orMore : lo + " … " + hi) + " " + T.mmYr; },
           label: function (c) { return f(c.parsed.y, 0) + " " + T.gauges; } } } },
         scales: { x: { grid: { display: false }, ticks: { maxRotation: 0 }, title: { display: true, text: T.mmYr, color: SLATE } }, y: yAxis(T.gauges) } } });
 

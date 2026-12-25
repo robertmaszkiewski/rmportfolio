@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Online Retail II — Customer Value &amp; Revenue | Robert Maszkiewski</title>
-<meta name="description" content="Case study: customer value, retention and revenue analysis of 1.07M UK online-retail transactions using SQL and Python.">
+<meta name="description" content="Case study: customer value, retention and revenue analysis of 1.07M rows of UK online-retail sales using SQL and Python.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -31,7 +31,7 @@
   <div class="container">
     <a class="back" href="../index.html">← <span class="lang-en">Back to portfolio</span><span class="lang-pl">Powrót do portfolio</span></a>
     <h1 style="margin-top:14px"><span class="lang-en">Online Retail II — Customer Value &amp; Revenue</span><span class="lang-pl">Online Retail II — wartość klienta i przychody</span></h1>
-    <p class="lede"><span class="lang-en">Who are the most valuable customers, and what really drives revenue for a UK online gift retailer? An end-to-end analysis of <strong>1,067,371</strong> transactions — cleaned, segmented (RFM), and turned into retention and revenue recommendations.</span><span class="lang-pl">Kim są najbardziej wartościowi klienci i co naprawdę napędza przychody brytyjskiego sklepu internetowego z upominkami? Kompleksowa analiza <strong>1 067 371</strong> transakcji — oczyszczonych, posegmentowanych (RFM) i przełożonych na rekomendacje dotyczące retencji i przychodów.</span></p>
+    <p class="lede"><span class="lang-en">Who are the most valuable customers, and what really drives revenue for a UK online gift retailer? An end-to-end analysis of <strong>1,067,371</strong> invoice lines — cleaned, segmented (RFM), and turned into retention and revenue recommendations.</span><span class="lang-pl">Kim są najbardziej wartościowi klienci i co naprawdę napędza przychody brytyjskiego sklepu internetowego z upominkami? Kompleksowa analiza <strong>1&nbsp;067&nbsp;371</strong> pozycji z faktur — oczyszczonych, posegmentowanych (RFM) i przełożonych na rekomendacje dotyczące retencji i przychodów.</span></p>
     <div class="cs-meta">
       <span><b><span class="lang-en">Tools:</span><span class="lang-pl">Narzędzia:</span></b> SQL (DuckDB) · Python (pandas, matplotlib)</span>
       <span><b><span class="lang-en">Data:</span><span class="lang-pl">Dane:</span></b> UCI Online Retail II</span>
@@ -46,9 +46,9 @@
   <div class="container">
     <span class="phase"><span class="lang-en">1 · Introduction (Ask)</span><span class="lang-pl">1 · Wprowadzenie (Pytanie)</span></span>
     <h2><span class="lang-en">The business question</span><span class="lang-pl">Pytanie biznesowe</span></h2>
-    <p class="lede" style="color:var(--ink-soft)"><span class="lang-en">A UK-registered, non-store online retailer of all-occasion giftware wants to <strong>grow revenue and keep customers</strong> — but doesn't know who its valuable customers are or what drives sales. My job: turn ~1.07M raw transactions into clear answers marketing and operations can act on.</span><span class="lang-pl">Zarejestrowany w Wielkiej Brytanii, internetowy (bezsklepowy) sprzedawca upominków na każdą okazję chce <strong>zwiększyć przychody i utrzymać klientów</strong> — ale nie wie, kim są jego wartościowi klienci ani co napędza sprzedaż. Moje zadanie: zamienić ~1,07 mln surowych transakcji w jasne odpowiedzi, na podstawie których marketing i operacje mogą działać.</span></p>
+    <p class="lede" style="color:var(--ink-soft)"><span class="lang-en">A UK-registered, non-store online retailer of all-occasion giftware wants to <strong>grow revenue and keep customers</strong> — but doesn't know who its valuable customers are or what drives sales. My job: turn ~1.07M raw invoice lines into clear answers marketing and operations can act on.</span><span class="lang-pl">Zarejestrowany w Wielkiej Brytanii, internetowy (bezsklepowy) sprzedawca upominków na każdą okazję chce <strong>zwiększyć przychody i utrzymać klientów</strong> — ale nie wie, kim są jego wartościowi klienci ani co napędza sprzedaż. Moje zadanie: zamienić ~1,07 mln surowych pozycji z faktur w jasne odpowiedzi, na podstawie których marketing i operacje mogą działać.</span></p>
     <div class="callout">
-      <span class="lang-en"><strong>Assumptions:</strong> negative-quantity rows are returns/cancellations (not sales); rows priced ≤ £0 are samples/adjustments; postage &amp; manual entries are non-product revenue, reported separately; sales without a Customer ID still count toward revenue but are excluded from customer-level analysis.</span><span class="lang-pl"><strong>Założenia:</strong> wiersze z ujemną ilością to zwroty/anulowania (nie sprzedaż); wiersze z ceną ≤&nbsp;0&nbsp;£ to próbki/korekty; przesyłka &amp; wpisy ręczne to przychód niezwiązany z produktem, raportowany osobno; sprzedaż bez identyfikatora klienta (Customer ID) nadal wlicza się do przychodu, ale jest wyłączona z analizy na poziomie klienta.</span>
+      <span class="lang-en"><strong>Assumptions:</strong> product rows with a negative quantity are returns/cancellations (not sales); fees and manual corrections are not counted as returns; rows priced ≤ £0 are samples/adjustments; postage &amp; manual entries are non-product revenue, reported separately; sales without a Customer ID still count toward revenue but are excluded from customer-level analysis.</span><span class="lang-pl"><strong>Założenia:</strong> wiersze produktów z ujemną ilością to zwroty/anulowania (nie sprzedaż); opłat i korekt ręcznych nie liczę jako zwrotów; wiersze z ceną ≤&nbsp;0&nbsp;£ to próbki/korekty; przesyłka &amp; wpisy ręczne to przychód niezwiązany z produktem, raportowany osobno; sprzedaż bez identyfikatora klienta (Customer ID) nadal wlicza się do przychodu, ale jest wyłączona z analizy na poziomie klienta.</span>
     </div>
   </div>
 </section>
@@ -60,15 +60,15 @@
     <h2><span class="lang-en">What the cleaned data shows</span><span class="lang-pl">Co pokazują oczyszczone dane</span></h2>
     <div class="kpis">
       <div class="kpi good"><div class="v"><span class="lang-en">£19.6M</span><span class="lang-pl">19,6 <small>mln&nbsp;£</small></span></div><div class="l"><span class="lang-en">Product revenue</span><span class="lang-pl">Przychód z produktów</span></div></div>
-      <div class="kpi"><div class="v"><span class="lang-en">£18.2M</span><span class="lang-pl">18,2 <small>mln&nbsp;£</small></span></div><div class="l"><span class="lang-en">Net revenue (after returns)</span><span class="lang-pl">Przychód netto (po zwrotach)</span></div></div>
-      <div class="kpi bad"><div class="v"><span class="lang-en">−£1.46M</span><span class="lang-pl">−1,46 <small>mln&nbsp;£</small></span></div><div class="l"><span class="lang-en">Returns (7.4% of revenue)</span><span class="lang-pl">Zwroty (7,4% przychodu)</span></div></div>
+      <div class="kpi"><div class="v"><span class="lang-en">£18.9M</span><span class="lang-pl">18,9 <small>mln&nbsp;£</small></span></div><div class="l"><span class="lang-en">Net revenue (after returns)</span><span class="lang-pl">Przychód netto (po zwrotach)</span></div></div>
+      <div class="kpi bad"><div class="v"><span class="lang-en">−£0.72M</span><span class="lang-pl">−0,72 <small>mln&nbsp;£</small></span></div><div class="l"><span class="lang-en">Returns (3.6% of revenue)</span><span class="lang-pl">Zwroty (3,6% przychodu)</span></div></div>
       <div class="kpi"><div class="v"><span class="lang-en">5,852</span><span class="lang-pl">5852</span></div><div class="l"><span class="lang-en">Identified customers</span><span class="lang-pl">Zidentyfikowani klienci</span></div></div>
       <div class="kpi"><div class="v"><span class="lang-en">39,517</span><span class="lang-pl">39&nbsp;517</span></div><div class="l"><span class="lang-en">Orders</span><span class="lang-pl">Zamówienia</span></div></div>
       <div class="kpi"><div class="v"><span class="lang-en">£497</span><span class="lang-pl">497&nbsp;<small>£</small></span></div><div class="l"><span class="lang-en">Avg order value</span><span class="lang-pl">Średnia wartość zamówienia</span></div></div>
       <div class="kpi good"><div class="v"><span class="lang-en">72.4%</span><span class="lang-pl">72,4%</span></div><div class="l"><span class="lang-en">Repeat-customer rate</span><span class="lang-pl">Odsetek powracających klientów</span></div></div>
-      <div class="kpi"><div class="v"><span class="lang-en">4,901</span><span class="lang-pl">4901</span></div><div class="l"><span class="lang-en">Products sold</span><span class="lang-pl">Sprzedane produkty</span></div></div>
+      <div class="kpi"><div class="v"><span class="lang-en">4,731</span><span class="lang-pl">4731</span></div><div class="l"><span class="lang-en">Products sold</span><span class="lang-pl">Sprzedane produkty</span></div></div>
     </div>
-    <p class="muted" style="margin-top:14px;font-size:.9rem"><span class="lang-en">A subtle data trap handled in cleaning: the source ships two yearly sheets that overlap in Dec 2010 — naïvely merging them double-counts ~£0.5M. De-duplicating on the business columns fixes it. <a href="https://www.kaggle.com/code/robertmaszkiewski/online-retail-ii-customer-value-revenue-analysis" target="_blank" rel="noopener">Full cleaning log →</a></span><span class="lang-pl">Subtelna pułapka w danych obsłużona przy oczyszczaniu: źródło dostarcza dwa roczne arkusze, które nakładają się w grudniu 2010 — naiwne ich połączenie podwójnie liczy ~0,5&nbsp;mln&nbsp;£. Usunięcie duplikatów po kolumnach biznesowych rozwiązuje problem. <a href="https://www.kaggle.com/code/robertmaszkiewski/online-retail-ii-customer-value-revenue-analysis" target="_blank" rel="noopener">Pełny dziennik oczyszczania →</a></span></p>
+    <p class="muted" style="margin-top:14px;font-size:.9rem"><span class="lang-en">A subtle data trap handled in cleaning: the source ships two yearly sheets that overlap in Dec 2010 — naïvely merging them double-counts ~£0.44M. De-duplicating on the business columns fixes it. <a href="https://www.kaggle.com/code/robertmaszkiewski/online-retail-ii-customer-value-revenue-analysis" target="_blank" rel="noopener">Full cleaning log →</a></span><span class="lang-pl">Subtelna pułapka w danych obsłużona przy oczyszczaniu: źródło dostarcza dwa roczne arkusze, które nakładają się w grudniu 2010 — naiwne ich połączenie podwójnie liczy ~0,44&nbsp;mln&nbsp;£. Usunięcie duplikatów po kolumnach biznesowych rozwiązuje problem. <a href="https://www.kaggle.com/code/robertmaszkiewski/online-retail-ii-customer-value-revenue-analysis" target="_blank" rel="noopener">Pełny dziennik oczyszczania →</a></span></p>
   </div>
 </section>
 
@@ -82,37 +82,37 @@
     <div class="chart-grid">
       <div class="panel full">
         <h3><span class="lang-en">Revenue over time</span><span class="lang-pl">Przychód w czasie</span></h3>
-        <div class="sub"><span class="lang-en">Strong, repeatable Q4 seasonality — September to November is the money-making window every year.</span><span class="lang-pl">Silna, powtarzalna sezonowość w IV kwartale — wrzesień–listopad to co roku okno najwyższych zarobków.</span></div>
+        <div class="sub"><span class="lang-en">September to November is the best stretch in both years. December 2011 holds only 1–9 December, so the drop at the end is not real.</span><span class="lang-pl">Wrzesień–listopad to najlepszy okres w obu latach. Grudzień 2011 obejmuje tylko 1–9 grudnia, więc końcowy spadek jest pozorny.</span></div>
         <div class="chart-wrap"><canvas id="chRevenue"></canvas></div>
       </div>
 
       <div class="panel">
         <h3><span class="lang-en">Top products by revenue</span><span class="lang-pl">Najlepsze produkty według przychodu</span></h3>
-        <div class="sub"><span class="lang-en">A handful of homeware/gift lines drive a large share of sales.</span><span class="lang-pl">Garstka linii artykułów domowych/upominkowych generuje dużą część sprzedaży.</span></div>
+        <div class="sub"><span class="lang-en">After returns, by product code. Sales are spread widely: the ten biggest of 4,731 products bring 7.6% of net revenue.</span><span class="lang-pl">Po zwrotach, według kodu produktu. Sprzedaż jest rozproszona: dziesięć największych z 4731 produktów daje 7,6% przychodu netto.</span></div>
         <div class="chart-wrap"><canvas id="chProducts"></canvas></div>
       </div>
 
       <div class="panel">
         <h3><span class="lang-en">Revenue by country</span><span class="lang-pl">Przychód według kraju</span></h3>
-        <div class="sub"><span class="lang-en">The UK is ~85% of revenue; some export markets are just 1–3 wholesale accounts (concentration risk).</span><span class="lang-pl">Wielka Brytania to ~85% przychodu; niektóre rynki eksportowe to zaledwie 1–3 konta hurtowe (ryzyko koncentracji).</span></div>
+        <div class="sub"><span class="lang-en">The UK is 86% of revenue. Some export markets hang on one customer: 96% of sales to the Netherlands, 86% to Australia. In Ireland two customers make 92%.</span><span class="lang-pl">Wielka Brytania to 86% przychodu. Niektóre rynki eksportowe zależą od jednego klienta: 96% sprzedaży do Holandii, 86% do Australii. W Irlandii dwóch klientów daje 92%.</span></div>
         <div class="chart-wrap"><canvas id="chCountry"></canvas></div>
       </div>
 
       <div class="panel">
         <h3><span class="lang-en">Customer value — RFM segments</span><span class="lang-pl">Wartość klienta — segmenty RFM</span></h3>
-        <div class="sub"><span class="lang-en">Champions are ~25% of customers but <strong>69%</strong> of the revenue that carries a Customer ID (~60% of all product revenue). Loyalty, not breadth, is the engine.</span><span class="lang-pl">Champions to ~25% klientów, ale <strong>69%</strong> przychodu z przypisanym klientem (~60% całego przychodu z produktów). Napędem jest lojalność, a nie zasięg.</span></div>
+        <div class="sub"><span class="lang-en">Champions are ~25% of customers but <strong>69%</strong> of the revenue that carries a Customer ID (~60% of all product revenue). Loyalty, not breadth, is the engine. These are sales before returns: “New / Promising” includes one £168k order cancelled after 12 minutes. After returns the share of Champions is 70%.</span><span class="lang-pl">Champions to ~25% klientów, ale <strong>69%</strong> przychodu z przypisanym klientem (~60% całego przychodu z produktów). Napędem jest lojalność, a nie zasięg. To sprzedaż przed zwrotami: „Nowi / obiecujący” obejmują jedno zamówienie na 168&nbsp;tys.&nbsp;£, anulowane po 12 minutach. Po zwrotach udział Champions to 70%.</span></div>
         <div class="chart-wrap"><canvas id="chRfm"></canvas></div>
       </div>
 
       <div class="panel">
         <h3><span class="lang-en">Revenue leakage — returns</span><span class="lang-pl">Wyciek przychodu — zwroty</span></h3>
-        <div class="sub"><span class="lang-en">~7.4% of product revenue is lost to returns/cancellations — a real, addressable leak.</span><span class="lang-pl">~7,4% przychodu z produktów ginie przez zwroty/anulowania — realny, możliwy do ograniczenia wyciek.</span></div>
+        <div class="sub"><span class="lang-en">Returns and cancellations equal 3.6% of product revenue. A third of that is two orders cancelled within 16 minutes (£246k), which make the spikes in January and December 2011; without them the rate is 2.4%. Corrected on 25 December 2026: the earlier 7.4% also counted fees and manual adjustments.</span><span class="lang-pl">Zwroty i anulowania to 3,6% przychodu z produktów. Jedna trzecia z tego to dwa zamówienia anulowane w ciągu 16 minut (246&nbsp;tys.&nbsp;£): to one tworzą skoki w styczniu i grudniu 2011. Bez nich jest to 2,4%. Poprawione 25 grudnia 2026: wcześniejsze 7,4% obejmowało też opłaty i korekty ręczne.</span></div>
         <div class="chart-wrap"><canvas id="chReturns"></canvas></div>
       </div>
 
       <div class="panel full">
         <h3><span class="lang-en">Retention — cohort analysis</span><span class="lang-pl">Retencja — analiza kohortowa</span></h3>
-        <div class="sub"><span class="lang-en">% of each first-purchase cohort still buying in later months. First-month retention is modest, then a loyal core keeps re-purchasing.</span><span class="lang-pl">Odsetek każdej kohorty pierwszego zakupu wciąż kupującej w kolejnych miesiącach. Retencja w pierwszym miesiącu jest umiarkowana, potem lojalny trzon nadal ponawia zakupy.</span></div>
+        <div class="sub"><span class="lang-en">% of each first-purchase cohort still buying in later months. First-month retention is modest, then a loyal core keeps re-purchasing. The data start in December 2009, so the first rows also hold customers who had bought before. From the December 2010 row down, the last cell covers only 1–9 December 2011.</span><span class="lang-pl">Odsetek każdej kohorty pierwszego zakupu wciąż kupującej w kolejnych miesiącach. Retencja w pierwszym miesiącu jest umiarkowana, potem lojalny trzon nadal ponawia zakupy. Dane zaczynają się w grudniu 2009, więc pierwsze wiersze obejmują też klientów, którzy kupowali już wcześniej. Od wiersza z grudnia 2010 w dół ostatnie pole obejmuje tylko 1–9 grudnia 2011.</span></div>
         <div style="overflow-x:auto"><div id="cohort"></div></div>
       </div>
     </div>
@@ -124,7 +124,7 @@
   <div class="container">
     <span class="phase"><span class="lang-en">4 · Solutions</span><span class="lang-pl">4 · Rozwiązania</span></span>
     <h2><span class="lang-en">Options &amp; trade-offs</span><span class="lang-pl">Opcje &amp; kompromisy</span></h2>
-    <p class="muted" style="max-width:720px;margin-bottom:24px"><span class="lang-en">Revenue is concentrated in a small group of repeat customers, peaks hard in Q4, and loses ~7% to returns. Three options:</span><span class="lang-pl">Przychód koncentruje się w niewielkiej grupie powracających klientów, mocno szczytuje w IV kwartale i traci ~7% na zwrotach. Trzy opcje:</span></p>
+    <p class="muted" style="max-width:720px;margin-bottom:24px"><span class="lang-en">Revenue is concentrated in a small group of repeat customers, peaks hard in Q4, and loses 3.6% to returns. Three options:</span><span class="lang-pl">Przychód koncentruje się w niewielkiej grupie powracających klientów, mocno szczytuje w IV kwartale i traci 3,6% na zwrotach. Trzy opcje:</span></p>
     <div class="sol">
       <div class="panel rec">
         <span class="pill"><span class="lang-en">Recommended</span><span class="lang-pl">Rekomendowane</span></span>
@@ -148,7 +148,7 @@
         <h3><span class="lang-en">C · Cut returns &amp; de-risk geography</span><span class="lang-pl">C · Ogranicz zwroty &amp; zmniejsz ryzyko geograficzne</span></h3>
         <p class="muted"><span class="lang-en">Investigate the most-returned SKUs; protect single-account export markets.</span><span class="lang-pl">Zbadaj najczęściej zwracane SKU; zabezpiecz rynki eksportowe oparte na jednym koncie.</span></p>
         <ul>
-          <li class="pro"><span class="lang-en">+ Recovers part of the ~7% leak</span><span class="lang-pl">+ Odzyskuje część ~7% wycieku</span></li>
+          <li class="pro"><span class="lang-en">+ Recovers part of the 3.6% leak</span><span class="lang-pl">+ Odzyskuje część z 3,6% wycieku</span></li>
           <li class="con"><span class="lang-en">– Root-cause work is slow; diversifying markets is a long game</span><span class="lang-pl">– Praca nad przyczynami źródłowymi jest powolna; dywersyfikacja rynków to gra długoterminowa</span></li>
         </ul>
       </div>
@@ -163,16 +163,16 @@
     <h2><span class="lang-en">Key takeaways</span><span class="lang-pl">Najważniejsze wnioski</span></h2>
     <ul style="max-width:760px;color:var(--ink-soft)">
       <li><span class="lang-en">A <strong>small core of customers ("Champions") drives ~69% of the revenue that carries a Customer ID</strong> (~60% of all product revenue) — retention beats acquisition here.</span><span class="lang-pl">Niewielki <strong>trzon klientów („Champions") generuje ~69% przychodu z przypisanym klientem</strong> (~60% całego przychodu z produktów) — tutaj retencja wygrywa z pozyskiwaniem.</span></li>
-      <li><span class="lang-en">Sales are <strong>strongly seasonal (Sep–Nov)</strong>; the UK is ~85% of revenue with risky single-account export markets.</span><span class="lang-pl">Sprzedaż jest <strong>silnie sezonowa (wrzesień–listopad)</strong>; Wielka Brytania to ~85% przychodu, z ryzykownymi rynkami eksportowymi opartymi na jednym koncie.</span></li>
-      <li><span class="lang-en"><strong>~7% of revenue leaks to returns</strong> — measurable and worth tackling.</span><span class="lang-pl"><strong>~7% przychodu ginie na zwrotach</strong> — mierzalne i warte zajęcia się.</span></li>
-      <li><span class="lang-en"><strong>Lesson:</strong> the analysis is only as good as the cleaning — the Dec-2010 overlap and service-code nuance materially change the numbers.</span><span class="lang-pl"><strong>Lekcja:</strong> analiza jest tylko tak dobra, jak oczyszczenie danych — nakładanie się danych z grudnia 2010 i niuanse kodów usługowych istotnie zmieniają liczby.</span></li>
+      <li><span class="lang-en">Sales are <strong>strongly seasonal (Sep–Nov)</strong>; the UK is 86% of revenue, and some export markets hang on one customer.</span><span class="lang-pl">Sprzedaż jest <strong>silnie sezonowa (wrzesień–listopad)</strong>; Wielka Brytania to 86% przychodu, a niektóre rynki eksportowe zależą od jednego klienta.</span></li>
+      <li><span class="lang-en"><strong>3.6% of revenue goes back as returns</strong>, and a third of that is two orders cancelled within 16 minutes.</span><span class="lang-pl"><strong>3,6% przychodu wraca w zwrotach</strong>, a jedna trzecia z tego to dwa zamówienia anulowane w ciągu 16 minut.</span></li>
+      <li><span class="lang-en"><strong>Lesson:</strong> the analysis is only as good as the cleaning — the Dec-2010 overlap and service-code nuance materially change the numbers. With fees counted as returns, the return rate came out twice too high.</span><span class="lang-pl"><strong>Lekcja:</strong> analiza jest tylko tak dobra, jak oczyszczenie danych — nakładanie się danych z grudnia 2010 i niuanse kodów usługowych istotnie zmieniają liczby. Gdy opłaty liczono jako zwroty, ich odsetek wychodził dwa razy za wysoki.</span></li>
     </ul>
     <h3 style="margin-top:34px"><span class="lang-en">Recommended next steps — what · who · when</span><span class="lang-pl">Rekomendowane kolejne kroki — co · kto · kiedy</span></h3>
     <ol class="steps" style="max-width:820px;margin-top:14px">
       <li><span class="n">1</span><div><span class="lang-en"><strong>Launch a tiered retention program</strong> (Champion perks + win-back for "At risk"). <span class="muted">Who: CRM/Marketing · When: next quarter, measure repeat-rate uplift at 90 days.</span></span><span class="lang-pl"><strong>Uruchom wielopoziomowy program retencji</strong> (przywileje dla Champions + odzyskiwanie segmentu „Zagrożeni"). <span class="muted">Kto: CRM/Marketing · Kiedy: w przyszłym kwartale, mierz wzrost odsetka powrotów po 90 dniach.</span></span></div></li>
       <li><span class="n">2</span><div><span class="lang-en"><strong>Build the Sep–Nov seasonal plan</strong> (budget + inventory locked by August). <span class="muted">Who: Marketing + Ops · When: annually, sign-off by 31 Aug.</span></span><span class="lang-pl"><strong>Zbuduj plan sezonowy na wrzesień–listopad</strong> (budżet + zapasy ustalone do sierpnia). <span class="muted">Kto: Marketing + Operacje · Kiedy: corocznie, zatwierdzenie do 31 sierpnia.</span></span></div></li>
       <li><span class="n">3</span><div><span class="lang-en"><strong>Stand up a returns dashboard</strong> and investigate top returned SKUs. <span class="muted">Who: Analytics + Merchandising · When: within 60 days.</span></span><span class="lang-pl"><strong>Uruchom pulpit zwrotów</strong> i zbadaj najczęściej zwracane SKU. <span class="muted">Kto: Analityka + Merchandising · Kiedy: w ciągu 60 dni.</span></span></div></li>
-      <li><span class="n">4</span><div><span class="lang-en"><strong>Key-account plan</strong> for single-customer export markets (EIRE, NL). <span class="muted">Who: Sales · When: ongoing, quarterly review.</span></span><span class="lang-pl"><strong>Plan kluczowych klientów</strong> dla rynków eksportowych z jednym klientem (EIRE, NL). <span class="muted">Kto: Sprzedaż · Kiedy: na bieżąco, przegląd kwartalny.</span></span></div></li>
+      <li><span class="n">4</span><div><span class="lang-en"><strong>Key-account plan</strong> for export markets that hang on one or two customers (Netherlands, Australia, Ireland). <span class="muted">Who: Sales · When: ongoing, quarterly review.</span></span><span class="lang-pl"><strong>Plan kluczowych klientów</strong> dla rynków eksportowych zależnych od jednego lub dwóch klientów (Holandia, Australia, Irlandia). <span class="muted">Kto: Sprzedaż · Kiedy: na bieżąco, przegląd kwartalny.</span></span></div></li>
     </ol>
   </div>
 </section>
@@ -193,7 +193,7 @@
 <script src="../assets/js/lang.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="../assets/js/chart-guard.js"></script>
-<script src="../assets/js/data.js"></script>
+<script src="../assets/js/data.js?v=2"></script>
 <script src="../assets/js/dashboard.js"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@
   /* ---------- i18n ---------- */
   var STR = {
     en: {
-      anom: "°C vs 1850–1900", world: "World", band: "95% range", paris: "1.5 °C above 1850–1900",
+      anom: "°C vs 1850–1900", world: "World", band: "95% range, without the error of the 1850–1900 mean", paris: "1.5 °C above 1850–1900",
       nh: "Northern Hemisphere", sh: "Southern Hemisphere", anom8110: "°C vs 1981–2010",
       src: { HadCRUT5: "HadCRUT5 (UK)", GISTEMP: "GISTEMP (NASA)", NOAA: "NOAAGlobalTemp (US)", Berkeley: "Berkeley Earth", UAH: "UAH satellite, lower atmosphere" },
       perDec: "°C per decade", startYear: "start year", trendTo: "Trend from that year to 2025", se2: "± 2 standard errors",
@@ -35,7 +35,7 @@
       ensoX: "El Niño index in the preceding winter (°C)", ensoY: "°C above or below the trend line", perDecShort: "°C per decade"
     },
     pl: {
-      anom: "°C wzgl. 1850–1900", world: "Świat", band: "przedział 95%", paris: "1,5 °C powyżej 1850–1900",
+      anom: "°C wzgl. 1850–1900", world: "Świat", band: "przedział 95%, bez błędu średniej 1850–1900", paris: "1,5 °C powyżej 1850–1900",
       nh: "Półkula północna", sh: "Półkula południowa", anom8110: "°C wzgl. 1981–2010",
       src: { HadCRUT5: "HadCRUT5 (Wielka Brytania)", GISTEMP: "GISTEMP (NASA)", NOAA: "NOAAGlobalTemp (USA)", Berkeley: "Berkeley Earth", UAH: "Satelita UAH, dolna atmosfera" },
       perDec: "°C na dekadę", startYear: "rok startowy", trendTo: "Trend od tego roku do 2025", se2: "± 2 błędy standardowe",
@@ -72,9 +72,9 @@
     }
   }
   function cname(code) {
-    var c = D.countries[code];
-    if (LANG === "pl") { try { return new Intl.DisplayNames(["pl"], { type: "region" }).of(c.iso2) || c.name; } catch (e) { return c.name; } }
-    return c.name;
+    var c = D.countries[code], name = c.name;
+    if (LANG === "pl") { try { name = new Intl.DisplayNames(["pl"], { type: "region" }).of(c.iso2) || c.name; } catch (e) { name = c.name; } }
+    return name + (c.note ? c.note[LANG] : "");   // "Norway (with Svalbard)"
   }
 
   function mk(id, cfg) {

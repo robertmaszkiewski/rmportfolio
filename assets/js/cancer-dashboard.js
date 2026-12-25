@@ -33,10 +33,10 @@
       typeNona: "Added by the 9-valent vaccine (31, 33, 45, 52, 58)",
       typeNone: "Covered by no vaccine",
       infertY: "Infertile (%), married women aged 15–44",
-      youngRateY: "Cervical cancer deaths per 100,000 (women 20–34)",
+      youngRateY: ["Cervical cancer deaths", "per 100,000 women aged 20–34"],
       wideY: "Cervical cancer deaths per 100,000 (age-standardised)",
-      scatterX: "HPV vaccination coverage (%)",
-      scatterY: "Change in deaths, women 20–34 (2012→2022, %)",
+      scatterX: "HPV vaccination coverage of girls, 2024 (%)",
+      scatterY: "Change in death rate at 20–34, 2012→2022 (%)",
       oroY: "Deaths per 100,000 (age-standardised)",
       oroHpv: "HPV-linked sites (tongue base, tonsil, oropharynx)",
       oroOther: "Rest of the head & neck block (tobacco, alcohol)",
@@ -62,10 +62,10 @@
       typeNona: "Dodane przez szczepionkę 9-walentną (31, 33, 45, 52, 58)",
       typeNone: "Nie pokryte przez żadną szczepionkę",
       infertY: "Niepłodne (%), kobiety zamężne 15–44 lata",
-      youngRateY: "Zgony na raka szyjki na 100 tys. (kobiety 20–34)",
+      youngRateY: ["Zgony na raka szyjki", "na 100 tys. kobiet w wieku 20–34 lat"],
       wideY: "Zgony na raka szyjki na 100 tys. (standaryzowane wiekiem)",
-      scatterX: "Pokrycie szczepieniami HPV (%)",
-      scatterY: "Zmiana zgonów, kobiety 20–34 (2012→2022, %)",
+      scatterX: "Pokrycie szczepieniami HPV wśród dziewcząt, 2024 (%)",
+      scatterY: "Zmiana umieralności 20–34, 2012→2022 (%)",
       oroY: "Zgony na 100 tys. (standaryzowane wiekiem)",
       oroHpv: "Podmiejsca HPV-zależne (nasada języka, migdałek, gardło środkowe)",
       oroOther: "Reszta bloku głowa–szyja (tytoń, alkohol)",
@@ -207,6 +207,7 @@
       if (g.kind === "trail") {
         return who + (pl ? ": dane kończą się w " : ": data end in ") + (g.r.from - 1);
       }
+      if (opts.mid) return opts.mid(who, g.r, pl);
       return who + (pl ? ": brak danych za " : ": no data for ") + fmtRange(g.r);
     });
     if (opts.brk) {
@@ -259,17 +260,18 @@
   function crudeChart() {
     var iso = val("cvIso") || homeGeo(), site = val("cvSite") || "LUNG";
     var meta = H.sites[site];
-    var sex = meta.sex || "male";
+    var sex = meta.sex || "both";
     var key = iso + "|" + site + "|" + sex;
     var grid = gridOf([rangeOf(key, "asr")]);
     var mk = function (metric, color, dash, label) {
       return { label: label, data: onGrid(grid, key, metric),
+        segment: meta.continuous ? undefined : { borderColor: breakSegment(key) },
         borderColor: color, backgroundColor: color, borderDash: dash,
         borderWidth: 2.2, pointRadius: 0, tension: .25 };
     };
     var cvDs = [mk("crude", SLATE, [6, 4], T().crude), mk("asr", RED, [], T().asr)];
     // obie linie to ten sam kraj i te same luki — opisujemy raz, podmiotem jest KRAJ
-    explainGaps("cvNote", [{ label: T().geo[iso], data: cvDs[1].data }], {});
+    explainGaps("cvNote", [{ label: T().geo[iso], data: cvDs[1].data }], { brk: !meta.continuous });
     charts.cv = new Chart(document.getElementById("cCrude"), {
       type: "line",
       data: { datasets: cvDs },
@@ -535,7 +537,14 @@
         borderWidth: 2.2, pointRadius: 0, tension: .3, spanGaps: false
       };
     });
-    explainGaps("cyNote", ds, {});
+    /* Srednia z trzech lat znika takze rok przed luka i rok po niej. Opis tylko dla lat widocznych na wykresie. */
+    var seen = ds.map(function (d) { return { label: d.label, data: d.data.filter(function (p) { return p.x >= 1995; }) }; });
+    explainGaps("cyNote", seen, {
+      mid: function (who, r, pl) {
+        return who + (pl ? ": brak danych za " : ": no data for ") + fmtRange({ from: r.from + 1, to: r.to - 1 })
+          + (pl ? ", więc nie ma średniej za " : ", so no average for ") + fmtRange(r);
+      }
+    });
     charts.cyg = new Chart(document.getElementById("cCervYoung"), {
       type: "line", data: { datasets: ds },
       options: legendOn({
@@ -763,7 +772,7 @@
       getJson("../assets/data/cancer-history.json"),
       getJson("../assets/data/cancer-current.json"),
       getJson("../assets/data/cancer-future.json"),
-      getJson("../assets/data/cancer-hpv.json")
+      getJson("../assets/data/cancer-hpv.json?v=2")
     ]).then(function (res) {
       H = res[0]; C = res[1]; F = res[2]; P = res[3];
       lang = document.body.classList.contains("lang-pl") ? "pl" : "en";

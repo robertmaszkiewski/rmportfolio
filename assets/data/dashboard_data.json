@@ -3,18 +3,18 @@
   "product_revenue": 19645072,
   "nonproduct_revenue": 788577,
   "total_revenue": 20433649,
-  "returns_value": -1462424,
-  "net_revenue": 18182648,
+  "returns_value": -716532,
+  "net_revenue": 18928540,
   "orders": 39517,
   "customers": 5852,
-  "products": 4901,
+  "products": 4731,
   "countries": 43,
   "aov_mean": 497.13,
   "aov_median": 301.22,
   "units": 11187973,
   "date_min": "2009-12-01",
   "date_max": "2011-12-09",
-  "return_rate": 7.4,
+  "return_rate": 3.6,
   "repeat_rate": 72.4
  },
  "revenue_by_month": [
@@ -147,53 +147,53 @@
  "top_products": [
   {
    "name": "Regency Cakestand 3 Tier",
-   "revenue": 330590,
-   "units": 26478
+   "revenue": 314045,
+   "units": 24679
   },
   {
    "name": "White Hanging Heart T-Light Holder",
-   "revenue": 260990,
-   "units": 94658
-  },
-  {
-   "name": "Paper Craft , Little Birdie",
-   "revenue": 168470,
-   "units": 80995
-  },
-  {
-   "name": "Party Bunting",
-   "revenue": 148318,
-   "units": 28200
+   "revenue": 251782,
+   "units": 90634
   },
   {
    "name": "Jumbo Bag Red Retrospot",
-   "revenue": 148073,
-   "units": 77699
+   "revenue": 180512,
+   "units": 94563
+  },
+  {
+   "name": "Party Bunting",
+   "revenue": 147080,
+   "units": 27065
   },
   {
    "name": "Assorted Colour Bird Ornament",
-   "revenue": 129324,
-   "units": 80082
+   "revenue": 128550,
+   "units": 78970
   },
   {
-   "name": "Paper Chain Kit 50'S Christmas ",
-   "revenue": 117760,
-   "units": 35084
-  },
-  {
-   "name": "Medium Ceramic Top Storage Jar",
-   "revenue": 81701,
-   "units": 78033
+   "name": "Paper Chain Kit 50's Christmas",
+   "revenue": 116299,
+   "units": 34405
   },
   {
    "name": "Chilli Lights",
-   "revenue": 80541,
-   "units": 15841
+   "revenue": 79905,
+   "units": 15505
+  },
+  {
+   "name": "Small Popcorn Holder",
+   "revenue": 78904,
+   "units": 77475
+  },
+  {
+   "name": "Jumbo Bag Pink Polkadot",
+   "revenue": 75458,
+   "units": 38955
   },
   {
    "name": "Rotating Silver Angels T-Light Hldr",
-   "revenue": 71300,
-   "units": 31409
+   "revenue": 70970,
+   "units": 21288
   }
  ],
  "revenue_by_country": [
@@ -696,103 +696,103 @@
  "returns_by_month": [
   {
    "month": "2009-12",
-   "rate": 3.2
+   "rate": 2.5
   },
   {
    "month": "2010-01",
-   "rate": 4.7
+   "rate": 1.2
   },
   {
    "month": "2010-02",
-   "rate": 3.8
+   "rate": 2.3
   },
   {
    "month": "2010-03",
-   "rate": 8.9
+   "rate": 1.3
   },
   {
    "month": "2010-04",
-   "rate": 5.8
+   "rate": 1.6
   },
   {
    "month": "2010-05",
-   "rate": 6.9
+   "rate": 5.8
   },
   {
    "month": "2010-06",
-   "rate": 10.4
-  },
-  {
-   "month": "2010-07",
-   "rate": 5.0
-  },
-  {
-   "month": "2010-08",
-   "rate": 6.0
-  },
-  {
-   "month": "2010-09",
-   "rate": 8.1
-  },
-  {
-   "month": "2010-10",
-   "rate": 7.4
-  },
-  {
-   "month": "2010-11",
-   "rate": 3.3
-  },
-  {
-   "month": "2010-12",
-   "rate": 9.6
-  },
-  {
-   "month": "2011-01",
-   "rate": 19.6
-  },
-  {
-   "month": "2011-02",
-   "rate": 5.0
-  },
-  {
-   "month": "2011-03",
-   "rate": 5.0
-  },
-  {
-   "month": "2011-04",
-   "rate": 8.7
-  },
-  {
-   "month": "2011-05",
-   "rate": 6.4
-  },
-  {
-   "month": "2011-06",
-   "rate": 9.6
-  },
-  {
-   "month": "2011-07",
-   "rate": 5.5
-  },
-  {
-   "month": "2011-08",
-   "rate": 7.5
-  },
-  {
-   "month": "2011-09",
    "rate": 3.8
   },
   {
+   "month": "2010-07",
+   "rate": 2.7
+  },
+  {
+   "month": "2010-08",
+   "rate": 1.8
+  },
+  {
+   "month": "2010-09",
+   "rate": 3.2
+  },
+  {
+   "month": "2010-10",
+   "rate": 2.3
+  },
+  {
+   "month": "2010-11",
+   "rate": 2.5
+  },
+  {
+   "month": "2010-12",
+   "rate": 2.3
+  },
+  {
+   "month": "2011-01",
+   "rate": 13.7
+  },
+  {
+   "month": "2011-02",
+   "rate": 1.6
+  },
+  {
+   "month": "2011-03",
+   "rate": 1.5
+  },
+  {
+   "month": "2011-04",
+   "rate": 6.5
+  },
+  {
+   "month": "2011-05",
+   "rate": 1.2
+  },
+  {
+   "month": "2011-06",
+   "rate": 1.9
+  },
+  {
+   "month": "2011-07",
+   "rate": 1.7
+  },
+  {
+   "month": "2011-08",
+   "rate": 3.2
+  },
+  {
+   "month": "2011-09",
+   "rate": 1.7
+  },
+  {
    "month": "2011-10",
-   "rate": 7.4
+   "rate": 3.8
   },
   {
    "month": "2011-11",
-   "rate": 3.3
+   "rate": 1.7
   },
   {
    "month": "2011-12",
-   "rate": 33.4
+   "rate": 28.3
   }
  ]
 }
