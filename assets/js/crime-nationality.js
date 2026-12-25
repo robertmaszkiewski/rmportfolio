@@ -18,6 +18,10 @@
         "92A.09": "Class A drugs: production, supply", "92D.01": "Class A drugs: possession", "92D.02": "Class B drugs (not cannabis): possession", "10D": "Carrying a blade or point", "34": "Robbery",
         "10C.2": "Other weapons: possession", "92E.01": "Cannabis: possession", "28.2": "Burglary of a home", "46": "Shoplifting", "8.Q": "Stalking", "5A": "Wounding with intent", "30A.2": "Burglary, not a home",
         "8.21": "Controlling or coercive behaviour", "8F": "Wounding without intent", "88A": "Sexual grooming", "8.01": "Assault with actual bodily harm" },
+      brit: { wb: "White British", ukb: "Minorities, born in the UK", nat: "Minorities, born abroad", bornUk: "Born in the UK", bornAb: "Born abroad, UK passport", about: "about",
+        rows: { expected: "Expected from age and sex", courts2021: "Courts, 2021", courts2025: "Courts, 2025", prison2026: "Prisons, Sept 2026" }, allWhite: "White, all groups", splitAxis: "% of British people convicted or in prison",
+        eth: { Asian: "Asian", Mixed: "Mixed", Black: "Black", "White other": "White, not British", Other: "Other" }, mil: "million residents, all ages", schoolAxis: "% of pupils cautioned or sentenced", grants: "grants of citizenship, 2001–2025", of: "of",
+        school: {} },
       nat: {}, adj: { Albanian: "Albania", Irish: "Ireland", Polish: "Poland", Romanian: "Romania", Indian: "India", Jamaican: "Jamaica", Afghan: "Afghanistan", Iranian: "Iran", Pakistani: "Pakistan", Iraqi: "Iraq", Portuguese: "Portugal", Somalian: "Somalia" }
     },
     pl: {
@@ -30,7 +34,13 @@
         "92A.09": "Narkotyki klasy A: produkcja, handel", "92D.01": "Narkotyki klasy A: posiadanie", "92D.02": "Narkotyki klasy B (bez marihuany): posiadanie", "10D": "Noszenie noża lub ostrza", "34": "Rozbój",
         "10C.2": "Inna broń: posiadanie", "92E.01": "Marihuana: posiadanie", "28.2": "Włamanie do domu", "46": "Kradzież w sklepie", "8.Q": "Stalking", "5A": "Zranienie z zamiarem", "30A.2": "Włamanie poza domem",
         "8.21": "Kontrola i przymus w związku", "8F": "Zranienie bez zamiaru", "88A": "Uwodzenie nieletnich", "8.01": "Pobicie z uszczerbkiem na zdrowiu" },
-      nat: { Afghanistan: "Afganistan", Albania: "Albania", Algeria: "Algieria", Bangladesh: "Bangladesz", Bulgaria: "Bułgaria", "Czech Republic": "Czechy", Eritrea: "Erytrea", Georgia: "Gruzja", India: "Indie", Iran: "Iran", Iraq: "Irak",
+      brit: { wb: "Biali Brytyjczycy", ukb: "Mniejszości urodzone w UK", nat: "Mniejszości urodzone za granicą", bornUk: "Urodzeni w UK", bornAb: "Urodzeni za granicą, brytyjski paszport", about: "około",
+        rows: { expected: "Oczekiwane z wieku i płci", courts2021: "Sądy, 2021", courts2025: "Sądy, 2025", prison2026: "Więzienia, wrzesień 2026" }, allWhite: "Biali, wszystkie grupy", splitAxis: "% Brytyjczyków skazanych lub w więzieniu",
+        eth: { Asian: "Azjaci", Mixed: "Pochodzenie mieszane", Black: "Czarni", "White other": "Biali, nie-Brytyjczycy", Other: "Inni" }, mil: "mln mieszkańców, każdy wiek", schoolAxis: "% uczniów z upomnieniem lub wyrokiem", grants: "nadania obywatelstwa, 2001–2025", of: "z",
+        school: { Bangladeshi: "Bangladeszczycy", Indian: "Hindusi", Pakistani: "Pakistańczycy", "Any other Asian background": "Inni Azjaci", "Black African": "Czarni, pochodzenie afrykańskie", "Black Caribbean": "Czarni, pochodzenie karaibskie", "Any other black background": "Inni czarni", Chinese: "Chińczycy",
+          "White and Asian": "Mieszane: białe i azjatyckie", "White and black African": "Mieszane: białe i czarne afrykańskie", "White and black Caribbean": "Mieszane: białe i czarne karaibskie", "Any other mixed background": "Inne mieszane", "Gypsy / Roma": "Romowie", Irish: "Irlandczycy",
+          "Traveller of Irish heritage": "Irlandzcy Travellersi", "White British": "Biali Brytyjczycy", "Any other white background": "Inni biali", "Any other ethnic group": "Inna grupa etniczna" } },
+      nat: { "South Africa": "RPA", Philippines: "Filipiny", "Sri Lanka": "Sri Lanka", Zimbabwe: "Zimbabwe", Ghana: "Ghana", Afghanistan: "Afganistan", Albania: "Albania", Algeria: "Algieria", Bangladesh: "Bangladesz", Bulgaria: "Bułgaria", "Czech Republic": "Czechy", Eritrea: "Erytrea", Georgia: "Gruzja", India: "Indie", Iran: "Iran", Iraq: "Irak",
         Ireland: "Irlandia", Italy: "Włochy", Jamaica: "Jamajka", Latvia: "Łotwa", Lithuania: "Litwa", Morocco: "Maroko", Nigeria: "Nigeria", Pakistan: "Pakistan", Poland: "Polska", Portugal: "Portugalia", Romania: "Rumunia",
         Slovakia: "Słowacja", Somalia: "Somalia", Sudan: "Sudan", Syria: "Syria", Turkey: "Turcja", Vietnam: "Wietnam" }
     }
@@ -112,6 +122,37 @@
       options: { indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return num(c.parsed.x) + " " + T.people; } } } },
         scales: { x: { beginAtZero: true, grid: { color: GRID }, title: title(T.people) }, y: { grid: { display: false }, ticks: { autoSkip: false } } } } });
     buildTop();
+    buildBritish();
+  }
+
+  // "Who is behind British?": the split is an estimate, the other three charts show published figures
+  function buildBritish() {
+    var B = window.CRIME_BRIT, S = T.brit;
+    if (!B) { console.error("CRIME_BRIT data not loaded"); return; }
+    var keys = ["expected", "courts2021", "courts2025", "prison2026"], parts = [[S.wb, SLATE], [S.ukb, INDIGO], [S.nat, AMBER]];
+    var yWrap = function (n) { return function (v) { return wrap(this.getLabelForValue(v), this.chart.width < 500 ? 16 : n); }; };
+    mk("britSplit", { type: "bar", data: { labels: keys.map(function (k) { return S.rows[k]; }), datasets: parts.map(function (p, i) {
+      return { label: p[0], data: keys.map(function (k) { return B.split[k][i]; }), backgroundColor: p[1], borderRadius: 2 }; }) },
+      options: { indexAxis: "y", plugins: { legend: legend(), tooltip: { callbacks: { label: function (c) {
+        var white = c.datasetIndex === 0 && keys[c.dataIndex] === "prison2026"; return (white ? S.allWhite : c.dataset.label) + ": " + S.about + " " + num(c.parsed.x) + "%"; } } } },
+        scales: { x: { stacked: true, min: 0, max: 100, grid: { color: GRID }, title: title(S.splitAxis), ticks: { callback: function (v) { return num(v) + "%"; } } },
+          y: { stacked: true, grid: { display: false }, ticks: { autoSkip: false, callback: yWrap(16) } } } } });
+
+    var eth = Object.keys(B.born);
+    mk("britBorn", { type: "bar", data: { labels: eth.map(function (k) { return S.eth[k]; }), datasets: [[S.bornUk, INDIGO], [S.bornAb, AMBER]].map(function (p, i) {
+      return { label: p[0], data: eth.map(function (k) { return B.born[k][i] / 1e6; }), backgroundColor: p[1], borderRadius: 2 }; }) },
+      options: { indexAxis: "y", plugins: { legend: legend(), tooltip: { callbacks: { label: function (c) {
+        var v = B.born[eth[c.dataIndex]]; return c.dataset.label + ": " + num(v[c.datasetIndex]) + " (" + num(pct(v[c.datasetIndex], v[0] + v[1])) + "%)"; } } } },
+        scales: { x: { stacked: true, beginAtZero: true, grid: { color: GRID }, title: title(S.mil) }, y: { stacked: true, grid: { display: false }, ticks: { autoSkip: false, callback: yWrap(16) } } } } });
+
+    mk("britSchool", { type: "bar", data: { labels: B.school.map(function (r) { return S.school[r[0]] || r[0]; }), datasets: [{ data: B.school.map(function (r) { return pct(r[2], r[1]); }),
+      backgroundColor: B.school.map(function (r) { return r[0] === "White British" ? GREEN : BLUE; }), borderRadius: 3 }] },
+      options: { indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { var r = B.school[c.dataIndex]; return num(c.parsed.x, 1) + "% (" + num(r[2]) + " " + S.of + " " + num(r[1]) + ")"; } } } },
+        scales: { x: { beginAtZero: true, grid: { color: GRID }, title: title(S.schoolAxis), ticks: { callback: function (v) { return num(v) + "%"; } } }, y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11 }, callback: yWrap(40) } } } } });
+
+    mk("britGrants", { type: "bar", data: { labels: B.grants.map(function (r) { return nat(r[0]); }), datasets: [{ data: B.grants.map(function (r) { return r[1]; }), backgroundColor: BLUE, borderRadius: 3 }] },
+      options: { indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return num(c.parsed.x) + " (" + num(pct(c.parsed.x, B.grants_total), 1) + "%)"; } } } },
+        scales: { x: { beginAtZero: true, grid: { color: GRID }, title: title(S.grants), ticks: { maxTicksLimit: 6 } }, y: { grid: { display: false }, ticks: { autoSkip: false } } } } });
   }
 
   window.setNatGroup = function (k) { group = k; buildTop(); };
