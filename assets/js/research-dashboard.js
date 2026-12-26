@@ -44,14 +44,17 @@
       regions: { "Africa": "Africa", "Asia": "Asia", "Europe": "Europe (with Russia)", "North and Central America": "North and Central America", "Oceania": "Oceania", "South America": "South America" },
       index1990: "forest area, 1990 = 100", natural: "Natural forest", planted: "Planted forest", since1990: "change since 1990, million ha",
       drv: { fire: "Wildfire", logging: "Logging", agri: "Permanent agriculture", shifting: "Shifting cultivation", other: "Other",
-        permanent: "Permanent conversion", natural: "Other natural" },
-      early: "2001–2010", late: "2016–2025",
+        permanent: "Permanent clearing", natural: "Other natural" },
+      early: "2001–2010", late: "2016–2025", newForest: "New forest", deforested: "Deforestation", netChange: "Net change",
+      townsMha: "forest cleared for towns and roads 2001–2025, million ha",
       netYr: "net change 2015–2025, million ha a year", losing: "Losing forest", gaining: "Gaining forest",
       lossMha: "tree-cover loss 2001–2025, million ha", ofCover: "of the tree cover it had in 2000",
       xForest: "forest area change 1990–2025, %", yWarm: "warming 1990–2025, °C per decade",
       latT: "Tropics (0–23.5°)", latM: "Mid-latitudes (23.5–50°)", latH: "High latitudes (50°+)", lat: "latitude",
       day: "Daytime", night: "Night", daily: "Daily mean", kelvin: "K: cleared land minus forest",
       bands: [["north of", "50°N"], "20–50°N", ["20°S–20°N", "(tropics)"], "20–50°S"], cells: "grid cells",
+      cityWhat: { "surface day": ["Ground", "day"], "surface night": ["Ground", "night"], "air day": ["Air", "day"], "air night": ["Air", "night"] },
+      cityDiff: "°C against open land", heightDiff: "°C against 4–6 m buildings", builtShare: "share of ground covered by buildings", buildHeight: "average building height", to95: "95% interval", meanWord: "mean",
       woodFuel: "Burned as fuel", woodInd: "Industrial wood", mm3: "million m³ a year", pctFuel: "% of harvested wood burned as fuel",
       cont: { Africa: "Africa", Asia: "Asia", Americas: "Americas", Europe: "Europe", Oceania: "Oceania" },
       scale: { fossil: "Fossil CO₂ emissions", absorbed: "Taken up by land and ocean", all_wood: "Carbon in all harvested wood", long_lived: "Into sawnwood and panels" },
@@ -90,13 +93,16 @@
       index1990: "powierzchnia lasów, 1990 = 100", natural: "Las naturalny", planted: "Las sadzony", since1990: "zmiana od 1990, mln ha",
       drv: { fire: "Pożary", logging: "Pozyskanie drewna", agri: "Trwałe rolnictwo", shifting: "Rolnictwo żarowe", other: "Inne",
         permanent: "Trwałe wylesianie", natural: "Inne naturalne" },
-      early: "2001–2010", late: "2016–2025",
+      early: "2001–2010", late: "2016–2025", newForest: "Nowy las", deforested: "Wylesianie", netChange: "Bilans",
+      townsMha: "las wycięty pod miasta i drogi 2001–2025, mln ha",
       netYr: "zmiana netto 2015–2025, mln ha rocznie", losing: "Tracą las", gaining: "Zyskują las",
       lossMha: "utrata koron drzew 2001–2025, mln ha", ofCover: "pokrywy drzew z roku 2000",
       xForest: "zmiana powierzchni lasów 1990–2025, %", yWarm: "ocieplenie 1990–2025, °C na dekadę",
       latT: "Tropiki (0–23,5°)", latM: "Średnie szerokości (23,5–50°)", latH: "Wysokie szerokości (50°+)", lat: "szerokość",
       day: "Dzień", night: "Noc", daily: "Średnia dobowa", kelvin: "K: teren wycięty minus las",
       bands: [["na północ", "od 50°N"], "20–50°N", ["20°S–20°N", "(tropiki)"], "20–50°S"], cells: "komórek siatki",
+      cityWhat: { "surface day": ["Grunt", "dzień"], "surface night": ["Grunt", "noc"], "air day": ["Powietrze", "dzień"], "air night": ["Powietrze", "noc"] },
+      cityDiff: "°C wobec otwartego terenu", heightDiff: "°C wobec budynków 4–6 m", builtShare: "ile gruntu zajmują budynki", buildHeight: "średnia wysokość budynków", to95: "przedział 95%", meanWord: "średnia",
       woodFuel: "Spalone jako opał", woodInd: "Drewno przemysłowe", mm3: "mln m³ rocznie", pctFuel: "% ściętego drewna spalanego jako opał",
       cont: { Africa: "Afryka", Asia: "Azja", Americas: "Ameryki", Europe: "Europa", Oceania: "Oceania" },
       scale: { fossil: "Emisje CO₂ z paliw kopalnych", absorbed: "Pochłonięte przez lądy i oceany", all_wood: "Węgiel w całym ściętym drewnie", long_lived: "Do tarcicy i płyt" },
@@ -347,6 +353,35 @@
         plugins: { legend: legendTop(), tooltip: tipCat(T.mha, 1) },
         scales: { x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: n } }, y: yAxis(T.mhaYr, { stacked: true }) } } });
 
+    var perm = F.loss_years.map(function (y, i) {
+      return Math.round(100 * (dr["Permanent agriculture"][i] + dr["Hard commodities"][i] + dr["Settlements & Infrastructure"][i])) / 100; });
+    function byYear(a) { return a.map(function (v, i) { return { x: F.loss_years[i], y: v }; }); }
+    mk("cFireClear", { type: "line",
+      data: { datasets: [
+        line(byYear(dr["Wildfire"]), RED, { label: T.drv.fire, pointRadius: 3 }),
+        line(byYear(perm), BLUE, { label: T.drv.permanent, pointRadius: 3 })
+      ] },
+      options: { responsive: true, maintainAspectRatio: false, parsing: false, interaction: NEAR,
+        plugins: { legend: legendTop(), tooltip: tipXY(T.mha, 1) },
+        scales: { x: yearAxis(2000, 2026), y: yAxis(T.mhaYr, { min: 0 }) } } });
+
+    mk("cFaoFlow", { type: "bar",
+      data: { labels: F.fao_periods.map(function (r) { return r[0]; }), datasets: [
+        { label: T.deforested, data: F.fao_periods.map(function (r) { return r[1]; }), backgroundColor: RED, borderRadius: 3 },
+        { label: T.newForest, data: F.fao_periods.map(function (r) { return r[2]; }), backgroundColor: BLUE, borderRadius: 3 },
+        { label: T.netChange, data: F.fao_periods.map(function (r) { return r[3]; }), backgroundColor: SLATE, borderRadius: 3 }
+      ] },
+      options: { responsive: true, maintainAspectRatio: false, interaction: INDEX,
+        plugins: { legend: legendTop(), tooltip: tipCat(T.mhaYr, 1, true) },
+        scales: { x: { grid: { display: false } }, y: yAxis(T.mhaYr, { grid: zeroGrid() }) } } });
+
+    mk("cTowns", { type: "bar",
+      data: { labels: F.towns_top.map(function (r) { return country(r[0]); }),
+        datasets: [{ data: F.towns_top.map(function (r) { return r[1]; }), backgroundColor: AMBER, borderRadius: 3 }] },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: tipCat(T.mha, 2) },
+        scales: { x: yAxis(T.townsMha), y: { grid: { display: false }, ticks: { autoSkip: false } } } } });
+
     mk("cLossRise", { type: "bar",
       data: { labels: F.rise.map(function (r) { return T.drv[r[0] === "other" ? "natural" : r[0]]; }), datasets: [
         { label: T.early, data: F.rise.map(function (r) { return r[1]; }), backgroundColor: SLATE, borderRadius: 3 },
@@ -411,6 +446,44 @@
       options: { responsive: true, maintainAspectRatio: false, interaction: INDEX,
         plugins: { legend: legendTop(), tooltip: tipCat("K", 2, true) },
         scales: { x: { grid: { display: false } }, y: yAxis(T.kelvin, { grid: zeroGrid() }) } } });
+  }
+
+  /* ---------- 4b. city and countryside ---------- */
+  function buildCities() {
+    var C = D.cities;
+    mk("cCityTwo", { type: "bar",
+      data: { labels: C.two.map(function (r) { return T.cityWhat[r[0] + " " + r[1]]; }), datasets: [
+        { type: "line", showLine: false, data: C.two.map(function (r) { return r[2]; }), pointStyle: "rectRot", pointRadius: 7, pointHoverRadius: 8,
+          backgroundColor: INK, borderColor: "#fff", borderWidth: 1.5 },
+        { data: C.two.map(function (r) { return [r[3], r[4]]; }), backgroundColor: C.two.map(function (r) { return r[1] === "day" ? AMBER : INDIGO; }),
+          borderRadius: 3, borderSkipped: false, maxBarThickness: 90 }
+      ] },
+      options: { responsive: true, maintainAspectRatio: false, interaction: INDEX,
+        plugins: { legend: { display: false }, tooltip: { filter: function (it) { return it.datasetIndex === 0; }, callbacks: {
+          title: function (items) { return [].concat(T.cityWhat[C.two[items[0].dataIndex][0] + " " + C.two[items[0].dataIndex][1]]).join(" "); },
+          label: function (c) { var r = C.two[c.dataIndex]; return T.meanWord + " " + f(r[2], 2, true) + " °C, " + T.to95 + " " + f(r[3], 2, true) + " … " + f(r[4], 2, true); } } } },
+        scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false } }, y: yAxis(T.cityDiff, { grid: zeroGrid() }) } } });
+
+    mk("cCityList", { type: "bar",
+      data: { labels: C.list.map(function (r) { return LANG === "pl" ? r[1] : r[0]; }), datasets: [
+        { label: T.day, data: C.list.map(function (r) { return r[2]; }), backgroundColor: AMBER, borderRadius: 3 },
+        { label: T.night, data: C.list.map(function (r) { return r[3]; }), backgroundColor: INDIGO, borderRadius: 3 }
+      ] },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, interaction: { mode: "index", axis: "y", intersect: false },
+        plugins: { legend: legendTop(), tooltip: tipCat("°C", 1, true) },
+        scales: { x: yAxis(T.cityDiff, { grid: zeroGrid() }), y: { grid: { display: false }, ticks: { autoSkip: false } } } } });
+
+    function steps(id, S, unit, xTitle, yTitle) {
+      mk(id, { type: "line",
+        data: { labels: S.day.map(function (v, i) { return S.edges[i] + "–" + S.edges[i + 1] + unit; }), datasets: [
+          line(S.day, AMBER, { label: T.day, pointRadius: 4 }), line(S.night, INDIGO, { label: T.night, pointRadius: 4, borderDash: dash(INDIGO) })
+        ] },
+        options: { responsive: true, maintainAspectRatio: false, interaction: INDEX,
+          plugins: { legend: legendTop(), tooltip: tipCat("°C", 2, true) },
+          scales: { x: { grid: { display: false }, title: { display: true, text: xTitle, color: SLATE } }, y: yAxis(yTitle, { grid: zeroGrid() }) } } });
+    }
+    steps("cCityBuilt", C.built, "%", T.builtShare, T.cityDiff);
+    steps("cCityHeight", C.height, " m", T.buildHeight, T.heightDiff);
   }
 
   /* ---------- 5. wood ---------- */
@@ -572,7 +645,7 @@
     destroy(Object.keys(charts));
     T = STR[LANG];
     Chart.defaults.locale = LANG === "pl" ? "pl-PL" : "en-GB";   /* axes that Chart.js formats itself follow the page language, not the browser */
-    buildTimeline(); windowsTable(); buildCarbon(); buildForests(); buildLocal(); buildWood(); buildIce(); buildCorr(); buildNetZero();
+    buildTimeline(); windowsTable(); buildCarbon(); buildForests(); buildLocal(); buildCities(); buildWood(); buildIce(); buildCorr(); buildNetZero();
   }
 
   /* ---------- public API ---------- */
@@ -592,6 +665,9 @@
     fillNumbers();
     LANG = (document.body && document.body.classList.contains("lang-pl")) ? "pl" : "en";
     if (window.Chart) render(); else { T = STR[LANG]; windowsTable(); }
+    // labels measured before the web font arrives are cut off at the edge, so draw once more when it does
+    if (window.Chart && document.fonts && !document.fonts.check("12px Inter"))
+      document.fonts.load("12px Inter").then(render, function () { console.warn("Web font not loaded; charts keep the fallback font."); });
   }
   if (document.readyState !== "loading") start();
   else document.addEventListener("DOMContentLoaded", start);

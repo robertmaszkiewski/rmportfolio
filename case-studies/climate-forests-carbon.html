@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Forests, carbon, ice and net zero — what the raw data shows | Robert Maszkiewski</title>
-<meta name="description" content="Case study: where emitted carbon goes, what logging and planting do to CO₂ and local temperature, sea ice, ice sheets and sea level on the same time axis as the temperature record, and what net-zero targets have delivered. Ten hypotheses tested on raw public data, 1807–2026.">
+<meta name="description" content="Case study: where emitted carbon goes, what logging and planting do to CO₂ and local temperature, whether cities are warmer than the land around them, sea ice, ice sheets and sea level on the same time axis as the temperature record, and what net-zero targets have delivered. Eleven hypotheses tested on raw public data, 1807–2026.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -169,8 +169,8 @@
       <div class="sub"><span class="lang-en">Each cell compares the mean of the first five years of the window with the mean of the last five full years, up to 2025. Forest area is the exception: two single reported years. A dash means the record does not reach that far back.</span><span class="lang-pl">Każda komórka porównuje średnią z pierwszych pięciu lat okna ze średnią z ostatnich pięciu pełnych lat, do 2025. Wyjątkiem jest powierzchnia lasów: dwa pojedyncze zgłoszone lata. Kreska oznacza, że zapis nie sięga tak daleko.</span></div>
       <div class="table-scroll"><table class="rtable" id="winTable"></table></div>
       <div class="how">
-        <p class="lang-en"><b>Why this way:</b> comparing one end year with another would let a single odd year decide the answer, so five-year means are used at both ends. For CO₂ the 1850 value is the mean of the <span data-n="co2_1850_samples"></span> ice-core samples dated 1845–1855. <b>What it shows:</b> in every window, every series that exists has moved one way: warmer, more CO₂, less ice, higher sea. <b>What it does not show:</b> cause. Any two series with a trend move together; section 8 tests how much that is worth.</p>
-        <p class="lang-pl"><b>Dlaczego tak:</b> porównanie jednego roku z drugim pozwoliłoby jednemu nietypowemu rokowi przesądzić o wyniku, dlatego na obu końcach są średnie pięcioletnie. Dla CO₂ wartość z 1850 to średnia z <span data-n="co2_1850_samples"></span> próbek rdzeni lodowych datowanych na lata 1845–1855. <b>Co to pokazuje:</b> w każdym oknie każda istniejąca seria zmieniła się w jedną stronę: cieplej, więcej CO₂, mniej lodu, wyższe morze. <b>Czego nie pokazuje:</b> przyczyny. Dowolne dwie serie z trendem poruszają się razem; sekcja 8 sprawdza, ile to jest warte.</p>
+        <p class="lang-en"><b>Why this way:</b> comparing one end year with another would let a single odd year decide the answer, so five-year means are used at both ends. For CO₂ the 1850 value is the mean of the <span data-n="co2_1850_samples"></span> ice-core samples dated 1845–1855. <b>What it shows:</b> in every window, every series that exists has moved one way: warmer, more CO₂, less ice, higher sea. <b>What it does not show:</b> cause. Any two series with a trend move together; section 9 tests how much that is worth.</p>
+        <p class="lang-pl"><b>Dlaczego tak:</b> porównanie jednego roku z drugim pozwoliłoby jednemu nietypowemu rokowi przesądzić o wyniku, dlatego na obu końcach są średnie pięcioletnie. Dla CO₂ wartość z 1850 to średnia z <span data-n="co2_1850_samples"></span> próbek rdzeni lodowych datowanych na lata 1845–1855. <b>Co to pokazuje:</b> w każdym oknie każda istniejąca seria zmieniła się w jedną stronę: cieplej, więcej CO₂, mniej lodu, wyższe morze. <b>Czego nie pokazuje:</b> przyczyny. Dowolne dwie serie z trendem poruszają się razem; sekcja 9 sprawdza, ile to jest warte.</p>
       </div>
     </div>
   </div>
@@ -267,16 +267,47 @@
 
       <div class="panel full">
         <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span> <span class="src o"><span class="lang-en">causes: modelled</span><span class="lang-pl">przyczyny: model</span></span>
+        <h3><span class="lang-en">Fire and permanent clearing, year by year</span><span class="lang-pl">Pożary i trwałe wylesianie, rok po roku</span></h3>
+        <div class="sub"><span class="lang-en">In 2001–2005 permanent clearing took more canopy than fire: <b data-n="perm_first" data-d="1"></b> against <b data-n="fire_first" data-d="1"></b> million ha a year. In 2021–2025 it is the other way round: <b data-n="perm_last" data-d="1"></b> against <b data-n="fire_last" data-d="1"></b>.</span><span class="lang-pl">W latach 2001–2005 trwałe wylesianie zabierało więcej koron niż ogień: <b data-n="perm_first" data-d="1"></b> wobec <b data-n="fire_first" data-d="1"></b> mln ha rocznie. W latach 2021–2025 jest odwrotnie: <b data-n="perm_last" data-d="1"></b> wobec <b data-n="fire_last" data-d="1"></b>.</span></div>
+        <div class="chart-wrap"><canvas id="cFireClear"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Why apart:</b> the two losses mean different things. A burned forest can grow back, though not always. Land turned into a field, a mine or a road usually does not. A reader of the <a href="https://www.kaggle.com/code/robertmaszkiewski/climate-ii-10-claims-on-forests-ice-and-net-zero/comments" target="_blank" rel="noopener">Kaggle notebook</a> asked for this split. <b>Data:</b> the same file as the chart above. Permanent clearing is farming, mining, energy, towns and roads added together. <b>How firm it is:</b> the fire line is close to the University of Maryland's separate yearly fire map. The clearing line has no such check, because the file gives each square kilometre one cause for the whole period. Better detection after 2011 may lift both lines.</p>
+          <p class="lang-pl"><b>Dlaczego osobno:</b> te dwie straty znaczą co innego. Spalony las może odrosnąć, choć nie zawsze. Teren zamieniony w pole, kopalnię albo drogę zwykle już nie odrasta. O taki podział poprosił czytelnik <a href="https://www.kaggle.com/code/robertmaszkiewski/climate-ii-10-claims-on-forests-ice-and-net-zero/comments" target="_blank" rel="noopener">notatnika na Kaggle</a>. <b>Dane:</b> ten sam plik co wyżej. Trwałe wylesianie to razem rolnictwo, kopalnie, energetyka, miasta i drogi. <b>Jak pewny jest wynik:</b> linia pożarów jest bliska osobnej, corocznej mapie pożarów Uniwersytetu Maryland. Linii wylesiania nie ma jak tak sprawdzić, bo plik przypisuje każdemu kilometrowi kwadratowemu jedną przyczynę na cały okres. Lepsze wykrywanie po 2011 mogło podnieść obie linie.</p>
+        </div>
+      </div>
+
+      <div class="panel full">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span> <span class="src o"><span class="lang-en">causes: modelled</span><span class="lang-pl">przyczyny: model</span></span>
         <h3><span class="lang-en">What drives the rise: fire or permanent clearing?</span><span class="lang-pl">Co stoi za wzrostem: pożary czy trwałe wylesianie?</span></h3>
-        <div class="sub"><span class="lang-en">Mostly fire: <b data-n="rise_fire_pct" data-d="0"></b>% of the rise between the two decades. Shifting cultivation <b data-n="rise_shifting_pct" data-d="0"></b>%, logging <b data-n="rise_logging_pct" data-d="0"></b>%, permanent conversion <b data-n="rise_permanent_pct" data-d="0"></b>%.</span><span class="lang-pl">Głównie pożary: <b data-n="rise_fire_pct" data-d="0"></b>% wzrostu między tymi dekadami. Rolnictwo żarowe <b data-n="rise_shifting_pct" data-d="0"></b>%, pozyskanie drewna <b data-n="rise_logging_pct" data-d="0"></b>%, trwałe wylesianie <b data-n="rise_permanent_pct" data-d="0"></b>%.</span></div>
+        <div class="sub"><span class="lang-en">Mostly fire: <b data-n="rise_fire_pct" data-d="0"></b>% of the rise between the two decades. Shifting cultivation <b data-n="rise_shifting_pct" data-d="0"></b>%, logging <b data-n="rise_logging_pct" data-d="0"></b>%, permanent clearing <b data-n="rise_permanent_pct" data-d="0"></b>%.</span><span class="lang-pl">Głównie pożary: <b data-n="rise_fire_pct" data-d="0"></b>% wzrostu między tymi dekadami. Rolnictwo żarowe <b data-n="rise_shifting_pct" data-d="0"></b>%, pozyskanie drewna <b data-n="rise_logging_pct" data-d="0"></b>%, trwałe wylesianie <b data-n="rise_permanent_pct" data-d="0"></b>%.</span></div>
         <div class="chart-wrap"><canvas id="cLossRise"></canvas></div>
         <div class="how">
-          <p class="lang-en"><b>Where it comes from:</b> a reader's question under the <a href="https://www.kaggle.com/code/robertmaszkiewski/climate-ii-10-claims-on-forests-ice-and-net-zero/comments" target="_blank" rel="noopener">Kaggle notebook</a>. <b>Data:</b> the same file as the chart above, yearly means of 2001–2010 and 2016–2025. Permanent conversion is farming, mining, energy, towns and roads. <b>How firm it is:</b> the share of fire depends on the years: <b data-n="rise_fire_lo" data-d="0"></b>% if the later period is 2016–2020, <b data-n="rise_fire_hi" data-d="0"></b>% if it is 2021–2025.</p>
-          <p class="lang-en"><b>Limit:</b> the file gives each square kilometre one cause for the whole period, so the publisher <a href="https://www.globalforestwatch.org/blog/data-and-tools/new-drivers-data-forest-loss/" target="_blank" rel="noopener">no longer charts causes by year</a>. Fire can be checked, because the University of Maryland <a href="https://www.wri.org/insights/global-trends-forest-fires" target="_blank" rel="noopener">maps it for every year</a>: that gives <b data-n="rise_fire_yearly" data-d="0"></b>%. The other causes have no such check. Shifting cultivation jumped from <b data-n="shifting_2012" data-d="1"></b> million ha in 2012 to <b data-n="shifting_2014" data-d="1"></b> in 2014, just when a better satellite was added. Permanent conversion rose from <b data-n="perm_early" data-d="1"></b> to <b data-n="perm_late" data-d="1"></b> million ha a year across the same change, and has not risen since 2015.</p>
-          <p class="lang-en"><b>Does a small net loss hide faster clearing?</b> Not in FAO's figures. <a href="https://openknowledge.fao.org/server/api/core/bitstreams/2dee6e93-1988-4659-aa89-30dd20b43b15/content/FRA-2025/key-findings.html" target="_blank" rel="noopener">FAO's estimate</a> of deforestation alone fell from <b data-n="fao_def_1990s" data-d="1"></b> million ha a year in the 1990s to <b data-n="fao_def_2000_2015" data-d="1"></b> in 2000–2015 and <b data-n="fao_def_2015_2025" data-d="1"></b> in 2015–2025. In the <b data-n="fao_same_n" data-d="0"></b> countries that reported it every time, it fell from <b data-n="fao_same_1990s" data-d="1"></b> to <b data-n="fao_same_2015_2025" data-d="1"></b>.</p>
+          <p class="lang-en"><b>Where it comes from:</b> a reader's question under the <a href="https://www.kaggle.com/code/robertmaszkiewski/climate-ii-10-claims-on-forests-ice-and-net-zero/comments" target="_blank" rel="noopener">Kaggle notebook</a>. <b>Data:</b> the same file as the chart above, yearly means of 2001–2010 and 2016–2025. Permanent clearing is farming, mining, energy, towns and roads. <b>How firm it is:</b> the share of fire depends on the years: <b data-n="rise_fire_lo" data-d="0"></b>% if the later period is 2016–2020, <b data-n="rise_fire_hi" data-d="0"></b>% if it is 2021–2025.</p>
+          <p class="lang-en"><b>Limit:</b> the file gives each square kilometre one cause for the whole period, so the publisher <a href="https://www.globalforestwatch.org/blog/data-and-tools/new-drivers-data-forest-loss/" target="_blank" rel="noopener">no longer charts causes by year</a>. Fire can be checked, because the University of Maryland <a href="https://www.wri.org/insights/global-trends-forest-fires" target="_blank" rel="noopener">maps it for every year</a>: that gives <b data-n="rise_fire_yearly" data-d="0"></b>%. The other causes have no such check. Shifting cultivation jumped from <b data-n="shifting_2012" data-d="1"></b> million ha in 2012 to <b data-n="shifting_2014" data-d="1"></b> in 2014, just when a better satellite was added. Permanent clearing rose from <b data-n="perm_early" data-d="1"></b> to <b data-n="perm_late" data-d="1"></b> million ha a year across the same change, and has not risen since 2015.</p>
           <p class="lang-pl"><b>Skąd ten wykres:</b> z pytania czytelnika pod <a href="https://www.kaggle.com/code/robertmaszkiewski/climate-ii-10-claims-on-forests-ice-and-net-zero/comments" target="_blank" rel="noopener">notatnikiem na Kaggle</a>. <b>Dane:</b> ten sam plik co wyżej, średnie roczne z lat 2001–2010 i 2016–2025. Trwałe wylesianie to rolnictwo, kopalnie, energetyka, miasta i drogi. <b>Jak pewny jest wynik:</b> udział pożarów zależy od wybranych lat: <b data-n="rise_fire_lo" data-d="0"></b>%, jeśli późniejszy okres to 2016–2020, a <b data-n="rise_fire_hi" data-d="0"></b>%, jeśli 2021–2025.</p>
           <p class="lang-pl"><b>Ograniczenie:</b> plik przypisuje każdemu kilometrowi kwadratowemu jedną przyczynę na cały okres, dlatego wydawca <a href="https://www.globalforestwatch.org/blog/data-and-tools/new-drivers-data-forest-loss/" target="_blank" rel="noopener">nie pokazuje już przyczyn rok po roku</a>. Pożary można sprawdzić, bo Uniwersytet Maryland <a href="https://www.wri.org/insights/global-trends-forest-fires" target="_blank" rel="noopener">mapuje je osobno dla każdego roku</a>: wychodzi <b data-n="rise_fire_yearly" data-d="0"></b>%. Pozostałych przyczyn nie ma jak tak sprawdzić. Rolnictwo żarowe skoczyło z <b data-n="shifting_2012" data-d="1"></b> mln ha w 2012 do <b data-n="shifting_2014" data-d="1"></b> w 2014, akurat gdy doszedł lepszy satelita. Trwałe wylesianie wzrosło w tym samym czasie z <b data-n="perm_early" data-d="1"></b> do <b data-n="perm_late" data-d="1"></b> mln ha rocznie, a od 2015 już nie rośnie.</p>
-          <p class="lang-pl"><b>Czy mała strata netto ukrywa szybsze wylesianie?</b> W danych FAO nie. Samo wylesianie według <a href="https://openknowledge.fao.org/server/api/core/bitstreams/2dee6e93-1988-4659-aa89-30dd20b43b15/content/FRA-2025/key-findings.html" target="_blank" rel="noopener">szacunku FAO</a> spadło z <b data-n="fao_def_1990s" data-d="1"></b> mln ha rocznie w latach 90. do <b data-n="fao_def_2000_2015" data-d="1"></b> w latach 2000–2015 i <b data-n="fao_def_2015_2025" data-d="1"></b> w latach 2015–2025. W <b data-n="fao_same_n" data-d="0"></b> krajach, które podały je za każdym razem, spadło z <b data-n="fao_same_1990s" data-d="1"></b> do <b data-n="fao_same_2015_2025" data-d="1"></b>.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src r"><span class="lang-en">reported</span><span class="lang-pl">raport</span></span>
+        <h3><span class="lang-en">Does a small net loss hide faster turnover?</span><span class="lang-pl">Czy mała strata netto ukrywa szybszą wymianę lasu?</span></h3>
+        <div class="sub"><span class="lang-en">No. Deforestation and new forest together fell from <b data-n="fao_turnover_1990s" data-d="1"></b> million ha a year in the 1990s to <b data-n="fao_turnover_2015_2025" data-d="1"></b> in 2015–2025.</span><span class="lang-pl">Nie. Wylesianie i nowy las razem spadły z <b data-n="fao_turnover_1990s" data-d="1"></b> mln ha rocznie w latach 90. do <b data-n="fao_turnover_2015_2025" data-d="1"></b> w latach 2015–2025.</span></div>
+        <div class="chart-wrap"><canvas id="cFaoFlow"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> <a href="https://openknowledge.fao.org/server/api/core/bitstreams/2dee6e93-1988-4659-aa89-30dd20b43b15/content/FRA-2025/key-findings.html" target="_blank" rel="noopener">FAO's estimates</a> of deforestation and new forest; net change from the raw FAO file. <b>What it shows:</b> net loss has stopped shrinking since 2000, but not because clearing sped up. Deforestation fell from <b data-n="fao_def_2000_2015" data-d="1"></b> to <b data-n="fao_def_2015_2025" data-d="1"></b>, but new forest fell slightly more, from <b data-n="fao_new_2000_2015" data-d="1"></b> to <b data-n="fao_new_2015_2025" data-d="1"></b>. <b>Check:</b> in the <b data-n="fao_same_n" data-d="0"></b> countries that reported deforestation every time, it fell from <b data-n="fao_same_1990s" data-d="1"></b> to <b data-n="fao_same_2015_2025" data-d="1"></b>. <b>Why no ratio of gross loss to net change:</b> it rises while deforestation falls, only because the net change got smaller.</p>
+          <p class="lang-pl"><b>Dane:</b> <a href="https://openknowledge.fao.org/server/api/core/bitstreams/2dee6e93-1988-4659-aa89-30dd20b43b15/content/FRA-2025/key-findings.html" target="_blank" rel="noopener">szacunki FAO</a> dla wylesiania i nowego lasu; bilans z surowego pliku FAO. <b>Co widać:</b> od 2000 roku strata netto już nie maleje, ale nie dlatego, że przyspieszyło wylesianie. Wylesianie spadło z <b data-n="fao_def_2000_2015" data-d="1"></b> do <b data-n="fao_def_2015_2025" data-d="1"></b>, ale przyrost nowego lasu zmalał jeszcze trochę bardziej: z <b data-n="fao_new_2000_2015" data-d="1"></b> do <b data-n="fao_new_2015_2025" data-d="1"></b>. <b>Sprawdzenie:</b> w <b data-n="fao_same_n" data-d="0"></b> krajach, które podały wylesianie za każdym razem, spadło ono z <b data-n="fao_same_1990s" data-d="1"></b> do <b data-n="fao_same_2015_2025" data-d="1"></b>. <b>Dlaczego nie ma stosunku utraty do bilansu:</b> rośnie, gdy wylesianie spada, tylko dlatego, że sam bilans zmalał.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span> <span class="src o"><span class="lang-en">causes: modelled</span><span class="lang-pl">przyczyny: model</span></span>
+        <h3><span class="lang-en">Forest cleared for building</span><span class="lang-pl">Las wycięty pod zabudowę</span></h3>
+        <div class="sub"><span class="lang-en">Towns and roads took <b data-n="use_towns_roads_mha" data-d="1"></b> million ha in 25 years: <b data-n="towns_pct_of_loss" data-d="1"></b>% of all canopy loss. Farmland took <b data-n="use_farmland_mha" data-d="0"></b> million.</span><span class="lang-pl">Miasta i drogi zabrały <b data-n="use_towns_roads_mha" data-d="1"></b> mln ha w 25 lat, czyli <b data-n="towns_pct_of_loss" data-d="1"></b>% całej utraty koron. Pola i pastwiska: <b data-n="use_farmland_mha" data-d="0"></b> mln.</span></div>
+        <div class="chart-wrap"><canvas id="cTowns"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> the same file, cause "settlements and infrastructure", total 2001–2025, the eight countries with the most. <b>What permanently cleared forest became:</b> farmland <b data-n="use_farmland_pct" data-d="1"></b>%, mines and energy <b data-n="use_mines_energy_pct" data-d="1"></b>%, towns and roads <b data-n="use_towns_roads_pct" data-d="1"></b>%. <b>Over time:</b> building is not speeding up: <b data-n="towns_first" data-d="2"></b> million ha a year in 2001–2005 and <b data-n="towns_last" data-d="2"></b> in 2021–2025. <b>Limit:</b> each square kilometre gets one main cause, so small clearings for houses inside farmland are counted as farming. The true share of building is probably higher.</p>
+          <p class="lang-pl"><b>Dane:</b> ten sam plik, przyczyna „zabudowa i infrastruktura", suma 2001–2025, osiem krajów z największą utratą. <b>Czym stał się trwale wycięty las:</b> pola i pastwiska <b data-n="use_farmland_pct" data-d="1"></b>%, kopalnie i energetyka <b data-n="use_mines_energy_pct" data-d="1"></b>%, miasta i drogi <b data-n="use_towns_roads_pct" data-d="1"></b>%. <b>W czasie:</b> zabudowa nie przyspiesza: <b data-n="towns_first" data-d="2"></b> mln ha rocznie w latach 2001–2005 i <b data-n="towns_last" data-d="2"></b> w latach 2021–2025. <b>Ograniczenie:</b> każdy kilometr kwadratowy ma jedną główną przyczynę, więc małe wycinki pod domy wśród pól liczą się jako rolnictwo. Prawdziwy udział zabudowy jest pewnie większy.</p>
         </div>
       </div>
 
@@ -351,10 +382,69 @@
   </div>
 </section>
 
-<!-- 6 · WOOD -->
-<section id="wood">
+<!-- 6 · CITY AND COUNTRYSIDE -->
+<section id="cities">
   <div class="container">
-    <span class="phase">6 · <span class="lang-en">Wood</span><span class="lang-pl">Drewno</span></span>
+    <span class="phase">6 · <span class="lang-en">City and countryside</span><span class="lang-pl">Miasto i okolica</span></span>
+    <h2><span class="lang-en">Does concrete make a place warmer?</span><span class="lang-pl">Czy beton ociepla miejsce, w którym stoi?</span></h2>
+    <p class="muted" style="max-width:800px;margin-bottom:26px">
+      <span class="lang-en">Hypothesis 11: the less concrete and the fewer tall buildings, the cooler the place. Two measurements answer it: the surface seen by a satellite and the air read by weather stations.</span>
+      <span class="lang-pl">Hipoteza 11: im mniej betonu i wysokich budynków, tym chłodniej. Odpowiadają na nią dwa pomiary: powierzchnia widziana z satelity i powietrze mierzone na stacjach pogodowych.</span>
+    </p>
+    <div class="chart-grid">
+      <div class="panel full">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span> <span class="src m"><span class="lang-en">measured</span><span class="lang-pl">pomiar</span></span>
+        <h3><span class="lang-en">The city against the open land around it</span><span class="lang-pl">Miasto wobec otwartego terenu wokół</span></h3>
+        <div class="sub"><span class="lang-en">At night a city is about one degree warmer, both on the ground (<b data-n="city_night" data-d="1" data-s></b> °C) and in the air (<b data-n="air_night" data-d="1" data-s></b> °C). By day the satellite sees hot roofs and roads (<b data-n="city_day" data-d="1" data-s></b> °C), but thermometers show almost no difference (<b data-n="air_day" data-d="1" data-s></b> °C). Bar: 95% interval. Diamond: mean.</span><span class="lang-pl">W nocy miasto jest cieplejsze o około jeden stopień, i przy powierzchni (<b data-n="city_night" data-d="1" data-s></b> °C), i w powietrzu (<b data-n="air_night" data-d="1" data-s></b> °C). W dzień satelita widzi gorące dachy i ulice (<b data-n="city_day" data-d="1" data-s></b> °C), ale termometry nie pokazują prawie żadnej różnicy (<b data-n="air_day" data-d="1" data-s></b> °C). Słupek: przedział 95%. Romb: średnia.</span></div>
+        <div class="chart-wrap"><canvas id="cCityTwo"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Surface:</b> the Aqua satellite, all of 2019, the largest city of each of <b data-n="city_n" data-d="0"></b> countries, every city with at least a million people. The city is compared with rural land up to 50 km away and at a similar height. <b>Air:</b> NOAA weather stations, 2018–2020, a station in the city paired with a rural one on the same days: <b data-n="air_night_n" data-d="0"></b> cities at night, <b data-n="air_day_n" data-d="0"></b> by day.</p>
+          <p class="lang-en"><b>Would refute it:</b> no difference, or a cooler city. The <a href="https://github.com/robertmaszkiewski/climate-analysis/blob/main/research/hypothesis-11-cities.md" target="_blank" rel="noopener">criteria</a> were written down before the first run. On the surface the claim holds day and night. In the air it holds only at night: by day the interval includes zero. <b>Outside check:</b> a <a href="https://www.atmos.albany.edu/facstaff/zhou/pdf/pdf_papers/Peng_et_al_2012a.pdf" target="_blank" rel="noopener">study of 419 cities</a> from the same satellite found 1.5 °C by day and 1.1 °C at night. <b>Limit:</b> more than half of the station cities are in the United States, and weather stations usually stand on grass, not in the densest streets.</p>
+          <p class="lang-pl"><b>Powierzchnia:</b> satelita Aqua, cały 2019 rok, największe miasto w każdym z <b data-n="city_n" data-d="0"></b> krajów, zawsze co najmniej milion ludzi. Miasto porównuję z terenem wiejskim do 50 km dalej, na podobnej wysokości. <b>Powietrze:</b> stacje pogodowe NOAA, 2018–2020, stacja w mieście w parze ze stacją na wsi, w te same dni: <b data-n="air_night_n" data-d="0"></b> miast w nocy i <b data-n="air_day_n" data-d="0"></b> w dzień.</p>
+          <p class="lang-pl"><b>Co by to obaliło:</b> brak różnicy albo chłodniejsze miasto. <a href="https://github.com/robertmaszkiewski/climate-analysis/blob/main/research/hypothesis-11-cities.md" target="_blank" rel="noopener">Kryteria</a> powstały przed pierwszym obliczeniem. Przy powierzchni teza broni się w dzień i w nocy. W powietrzu tylko w nocy: w dzień przedział obejmuje zero. <b>Porównanie z zewnątrz:</b> <a href="https://www.atmos.albany.edu/facstaff/zhou/pdf/pdf_papers/Peng_et_al_2012a.pdf" target="_blank" rel="noopener">badanie 419 miast</a> z tego samego satelity podało 1,5 °C w dzień i 1,1 °C w nocy. <b>Ograniczenie:</b> ponad połowa miast ze stacjami leży w USA, a stacje stoją zwykle na trawie, nie w najgęstszej zabudowie.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span> <span class="src o"><span class="lang-en">buildings: modelled</span><span class="lang-pl">budynki: model</span></span>
+        <h3><span class="lang-en">More concrete, more heat</span><span class="lang-pl">Więcej betonu, więcej ciepła</span></h3>
+        <div class="sub"><span class="lang-en">From places with almost no buildings to the densest ones, the surface gets warmer in every step: from <b data-n="band_day_first" data-d="1" data-s></b> to <b data-n="band_day_last" data-d="1" data-s></b> °C by day and from <b data-n="band_night_first" data-d="1"></b> to <b data-n="band_night_last" data-d="1" data-s></b> °C at night.</span><span class="lang-pl">Od miejsc prawie bez budynków do najgęstszej zabudowy powierzchnia jest cieplejsza na każdym kroku: od <b data-n="band_day_first" data-d="1" data-s></b> do <b data-n="band_day_last" data-d="1" data-s></b> °C w dzień i od <b data-n="band_night_first" data-d="1"></b> do <b data-n="band_night_last" data-d="1" data-s></b> °C w nocy.</span></div>
+        <div class="chart-wrap"><canvas id="cCityBuilt"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> square kilometres inside each city and up to 10 km around it, sorted by how much of the ground buildings cover; the <b data-n="band_cities" data-d="0"></b> cities that have every step. <b>How strong:</b> ten percentage points more of built-up ground add <b data-n="built_day_lo" data-d="1"></b> to <b data-n="built_day_hi" data-d="1"></b> °C by day and <b data-n="built_night_lo" data-d="2"></b> to <b data-n="built_night_hi" data-d="2"></b> °C at night, depending on what else is held equal. <b>In the air:</b> <b data-n="air_night_slope" data-d="2"></b> °C at night; by day the effect cannot be told from zero. <b>Limit:</b> built-up places also have fewer trees. This data does not separate the two.</p>
+          <p class="lang-pl"><b>Dane:</b> kilometry kwadratowe w każdym mieście i do 10 km od niego, ułożone według tego, ile gruntu zajmują budynki; <b data-n="band_cities" data-d="0"></b> miasta, które mają wszystkie przedziały. <b>Jak silny efekt:</b> dziesięć punktów procentowych zabudowy więcej dodaje od <b data-n="built_day_lo" data-d="1"></b> do <b data-n="built_day_hi" data-d="1"></b> °C w dzień i od <b data-n="built_night_lo" data-d="2"></b> do <b data-n="built_night_hi" data-d="2"></b> °C w nocy, zależnie od tego, co jeszcze wyrównam. <b>W powietrzu:</b> <b data-n="air_night_slope" data-d="2"></b> °C w nocy; w dzień efektu nie da się odróżnić od zera. <b>Ograniczenie:</b> tam, gdzie więcej budynków, jest też mniej drzew. Te dane tego nie rozdzielają.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span> <span class="src o"><span class="lang-en">buildings: modelled</span><span class="lang-pl">budynki: model</span></span>
+        <h3><span class="lang-en">Tall buildings: warmer nights, not days</span><span class="lang-pl">Wysokie budynki: cieplejsze noce, nie dni</span></h3>
+        <div class="sub"><span class="lang-en">With the same share of built-up ground, places with 10–15 m buildings are <b data-n="hband_night_last" data-d="1"></b> °C warmer at night than places with 4–6 m buildings. By day there is hardly any difference: <b data-n="hband_day_last" data-d="1"></b> °C.</span><span class="lang-pl">Przy tym samym udziale zabudowy miejsca z budynkami 10–15 m są w nocy o <b data-n="hband_night_last" data-d="1"></b> °C cieplejsze niż miejsca z budynkami 4–6 m. W dzień różnicy prawie nie ma: <b data-n="hband_day_last" data-d="1"></b> °C.</span></div>
+        <div class="chart-wrap"><canvas id="cCityHeight"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Data:</b> the same squares after removing the effect of built-up share and altitude, by average building height; <b data-n="hband_cities" data-d="0"></b> cities. <b>How firm:</b> five more metres of height add <b data-n="height_night_lo" data-d="1"></b> to <b data-n="height_night_hi" data-d="1"></b> °C at night. The low end counts how dense the wider area is. By day every variant comes out slightly below zero, from <b data-n="height_day_lo" data-d="2"></b> to <b data-n="height_day_hi" data-d="2"></b> °C, so by day there is no sign of extra heat. <b>Likely reason, not tested here:</b> tall buildings shade the ground by day and slow its cooling at night. <b>Limit:</b> averages over a square kilometre; single towers do not show up.</p>
+          <p class="lang-pl"><b>Dane:</b> te same kilometry po odjęciu wpływu udziału zabudowy i wysokości terenu, według średniej wysokości budynków; <b data-n="hband_cities" data-d="0"></b> miast. <b>Jak pewny jest wynik:</b> pięć metrów wysokości więcej dodaje od <b data-n="height_night_lo" data-d="1"></b> do <b data-n="height_night_hi" data-d="1"></b> °C w nocy. Dolna wartość uwzględnia gęstość zabudowy w szerszej okolicy. W dzień każdy wariant wychodzi trochę poniżej zera, od <b data-n="height_day_lo" data-d="2"></b> do <b data-n="height_day_hi" data-d="2"></b> °C, więc w dzień nie widać dodatkowego ciepła. <b>Prawdopodobna przyczyna, tu niesprawdzona:</b> wysokie budynki w dzień rzucają cień, a w nocy spowalniają stygnięcie. <b>Ograniczenie:</b> to średnie z kilometra kwadratowego; pojedynczych wieżowców nie widać.</p>
+        </div>
+      </div>
+      <div class="panel full tall">
+        <span class="src s"><span class="lang-en">satellite</span><span class="lang-pl">satelita</span></span>
+        <h3><span class="lang-en">Large cities, day and night</span><span class="lang-pl">Duże miasta w dzień i w nocy</span></h3>
+        <div class="sub"><span class="lang-en"><b data-n="city_day_below" data-d="0"></b> of <b data-n="city_n" data-d="0"></b> cities are cooler than their surroundings by day. At night only <b data-n="city_night_below" data-d="0"></b> are.</span><span class="lang-pl"><b data-n="city_day_below" data-d="0"></b> ze <b data-n="city_n" data-d="0"></b> miast jest w dzień chłodniejszych niż okolica. W nocy tylko <b data-n="city_night_below" data-d="0"></b>.</span></div>
+        <div class="chart-wrap"><canvas id="cCityList"></canvas></div>
+        <div class="how">
+          <p class="lang-en"><b>Which cities:</b> the 15 with the most people, plus London and Warsaw. All <b data-n="city_n" data-d="0"></b> are in the averages. <b>Why some are cooler by day, most likely:</b> dry, bare ground around cities like Cairo heats up faster than a city with its shade and watered greenery. The sea can also cool a coastal city. I did not test either. <b>Limit:</b> in dry regions the daytime result <a href="https://www.pnnl.gov/publications/identification-surface-urban-heat-versus-cool-islands-arid-cities-depends-choice-urban" target="_blank" rel="noopener">can change sign</a> with the choice of "surroundings", so read single cities with care.</p>
+          <p class="lang-pl"><b>Które miasta:</b> 15 z największą liczbą ludzi oraz Londyn i Warszawa. W średnich jest wszystkie <b data-n="city_n" data-d="0"></b>. <b>Dlaczego niektóre są w dzień chłodniejsze, najpewniej:</b> suchy, goły grunt wokół miast takich jak Kair nagrzewa się szybciej niż miasto z cieniem i podlewaną zielenią. Miasto na wybrzeżu może też chłodzić morze. Tego nie sprawdzałem. <b>Ograniczenie:</b> w suchych regionach wynik dzienny <a href="https://www.pnnl.gov/publications/identification-surface-urban-heat-versus-cool-islands-arid-cities-depends-choice-urban" target="_blank" rel="noopener">może zmienić znak</a> zależnie od tego, co uznać za okolicę, więc pojedyncze miasta trzeba czytać ostrożnie.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 7 · WOOD -->
+<section class="section-soft" id="wood">
+  <div class="container">
+    <span class="phase">7 · <span class="lang-en">Wood</span><span class="lang-pl">Drewno</span></span>
     <h2><span class="lang-en">Built in or burned</span><span class="lang-pl">Wbudowane czy spalone</span></h2>
     <p class="muted" style="max-width:800px;margin-bottom:26px">
       <span class="lang-en">Hypothesis 4: wood built into houses locks away carbon on a scale that matters. The principle is correct. The question is the amount.</span>
@@ -397,10 +487,10 @@
   </div>
 </section>
 
-<!-- 7 · ICE AND SEA -->
-<section class="section-soft" id="ice">
+<!-- 8 · ICE AND SEA -->
+<section id="ice">
   <div class="container">
-    <span class="phase">7 · <span class="lang-en">Ice and sea</span><span class="lang-pl">Lód i morze</span></span>
+    <span class="phase">8 · <span class="lang-en">Ice and sea</span><span class="lang-pl">Lód i morze</span></span>
     <h2><span class="lang-en">Sea ice, sea level, ice sheets</span><span class="lang-pl">Lód morski, poziom mórz, lądolody</span></h2>
     <p class="muted" style="max-width:800px;margin-bottom:26px">
       <span class="lang-en">Hypotheses 7, 8 and 9: sea ice is shrinking at both poles; sea level is rising, and faster; ice sheets are losing mass faster and faster.</span>
@@ -495,10 +585,10 @@
   </div>
 </section>
 
-<!-- 8 · CORRELATIONS -->
-<section id="correlations">
+<!-- 9 · CORRELATIONS -->
+<section class="section-soft" id="correlations">
   <div class="container">
-    <span class="phase">8 · <span class="lang-en">Correlations</span><span class="lang-pl">Korelacje</span></span>
+    <span class="phase">9 · <span class="lang-en">Correlations</span><span class="lang-pl">Korelacje</span></span>
     <h2><span class="lang-en">Does forest loss drive the ice and the sea?</span><span class="lang-pl">Czy utrata lasów steruje lodem i morzem?</span></h2>
     <p class="muted" style="max-width:800px;margin-bottom:26px">
       <span class="lang-en">Hypothesis 6: years with more deforestation go with less ice and a higher sea. The same test is run on a variable that cannot matter: world production of wood-based panels.</span>
@@ -529,10 +619,10 @@
   </div>
 </section>
 
-<!-- 9 · NET ZERO -->
-<section class="section-soft" id="netzero">
+<!-- 10 · NET ZERO -->
+<section id="netzero">
   <div class="container">
-    <span class="phase">9 · <span class="lang-en">Net zero</span><span class="lang-pl">Net zero</span></span>
+    <span class="phase">10 · <span class="lang-en">Net zero</span><span class="lang-pl">Net zero</span></span>
     <h2><span class="lang-en">What net-zero targets have delivered so far</span><span class="lang-pl">Co do tej pory dały cele net zero</span></h2>
     <p class="muted" style="max-width:800px;margin-bottom:18px">
       <span class="lang-en">Hypothesis 10: net-zero targets have cut world emissions. Net zero means cutting emissions down to what removals can balance. What can be measured today is emissions, country by country, and CO₂ in the air.</span>
@@ -619,11 +709,11 @@
   </div>
 </section>
 
-<!-- 10 · SCORECARD -->
-<section id="scorecard">
+<!-- 11 · SCORECARD -->
+<section class="section-soft" id="scorecard">
   <div class="container">
-    <span class="phase">10 · <span class="lang-en">Scorecard</span><span class="lang-pl">Podsumowanie</span></span>
-    <h2><span class="lang-en">Ten hypotheses, ten verdicts</span><span class="lang-pl">Dziesięć hipotez, dziesięć werdyktów</span></h2>
+    <span class="phase">11 · <span class="lang-en">Scorecard</span><span class="lang-pl">Podsumowanie</span></span>
+    <h2><span class="lang-en">Eleven hypotheses, eleven verdicts</span><span class="lang-pl">Jedenaście hipotez, jedenaście werdyktów</span></h2>
     <p class="muted" style="max-width:800px">
       <span class="lang-en">So what goes wrong, if trees take up CO₂? They do, together with the oceans, about half of what is emitted. Emissions are roughly twice that. The rest, <span data-n="airborne_all_pct"></span>% on average since 1959, stays in the air, and some of it did in every year on record.</span>
       <span class="lang-pl">Co więc idzie nie tak, skoro drzewa pochłaniają CO₂? Pochłaniają, razem z oceanami, około połowy tego, co emitujemy. Emisje są mniej więcej dwa razy większe. Reszta, średnio <span data-n="airborne_all_pct"></span>% od 1959, zostaje w powietrzu, a jakaś jej część została w każdym roku zapisu.</span>
@@ -639,6 +729,7 @@
       <li><span class="n">8</span><div><span class="lang-en"><strong>Sea level is rising, and faster.</strong> Tide gauges and satellites agree; the later period is faster at the same stations.<br><span class="verdict">Not refuted.</span></span><span class="lang-pl"><strong>Poziom mórz rośnie, i to coraz szybciej.</strong> Mareografy i satelity są zgodne; na tych samych stacjach późniejszy okres jest szybszy.<br><span class="verdict">Nieobalona.</span></span></div></li>
       <li><span class="n">9</span><div><span class="lang-en"><strong>Ice sheets are losing mass faster and faster.</strong> Both lose mass; in Antarctica the rate rose, then fell; in Greenland the changes are within the error.<br><span class="verdict">Loss yes; steady acceleration refuted for Antarctica, not shown for Greenland.</span></span><span class="lang-pl"><strong>Lądolody tracą masę coraz szybciej.</strong> Oba tracą masę; na Antarktydzie tempo wzrosło, potem spadło, a na Grenlandii zmiany mieszczą się w błędzie.<br><span class="verdict">Utrata tak; stałe przyspieszenie obalone dla Antarktydy, niewykazane dla Grenlandii.</span></span></div></li>
       <li><span class="n">10</span><div><span class="lang-en"><strong>Net-zero targets have cut world emissions.</strong> World emissions are up since 2015; countries with a target in law are down, and most of them peaked decades ago.<br><span class="verdict">Refuted as worded: world emissions are rising. The effect of the targets is not tested.</span></span><span class="lang-pl"><strong>Cele net zero obniżyły emisje świata.</strong> Emisje świata wzrosły od 2015; kraje z celem w prawie są niżej, a większość z nich miała szczyt emisji dekady temu.<br><span class="verdict">W tym brzmieniu obalona: emisje świata rosną. Wpływ celów nie został zbadany.</span></span></div></li>
+      <li><span class="n">11</span><div><span class="lang-en"><strong>Less concrete and fewer tall buildings mean a cooler place.</strong> At night yes, on the ground and in the air. By day roofs and roads are hotter, but the air is not measurably warmer, and taller buildings do not add heat.<br><span class="verdict">Supported at night; by day only for the ground surface and only for concrete.</span></span><span class="lang-pl"><strong>Mniej betonu i wysokich budynków to chłodniejsze miejsce.</strong> W nocy tak, i przy powierzchni, i w powietrzu. W dzień dachy i ulice są gorętsze, ale powietrze nie jest mierzalnie cieplejsze, a wyższe budynki nie dodają ciepła.<br><span class="verdict">Zgodna z danymi w nocy; w dzień tylko dla powierzchni i tylko dla betonu.</span></span></div></li>
     </ol>
 
     <h3 style="margin-top:36px"><span class="lang-en">What this does not show</span><span class="lang-pl">Czego to nie pokazuje</span></h3>
@@ -647,10 +738,12 @@
       <li class="lang-pl"><strong>Czy to CO₂ powoduje ocieplenie.</strong> Tutaj nietestowane. Dwie rosnące serie nie mogą tego ani wykazać, ani wykluczyć.</li>
       <li class="lang-en"><strong>The local effect of logging on raw satellite pixels</strong> and on air temperature. Section 5 summarises another team's product.</li>
       <li class="lang-pl"><strong>Lokalnego efektu wycinki na surowych pikselach satelitarnych</strong> i na temperaturze powietrza. Sekcja 5 streszcza opracowanie innego zespołu.</li>
+      <li class="lang-en"><strong>Whether growing cities distort the global warming record.</strong> Section 6 measures how much warmer a city is, not how that changes over the years.</li>
+      <li class="lang-pl"><strong>Czy rosnące miasta zniekształcają zapis globalnego ocieplenia.</strong> Sekcja 6 mierzy, o ile miasto jest cieplejsze, a nie jak to się zmienia z latami.</li>
       <li class="lang-en"><strong>Each country's net balance</strong> with uptake by its land, needed to judge net zero with one yardstick, and the dates the targets were adopted.</li>
       <li class="lang-pl"><strong>Bilansu netto każdego kraju</strong> z pochłanianiem przez jego lądy, potrzebnego, żeby oceniać net zero jedną miarą, oraz dat przyjęcia celów.</li>
-      <li class="lang-en"><strong>Reuse terms for two sources.</strong> The licences of the Global Forest Watch and GFZ GravIS files were not confirmed, so only world totals, ice-sheet totals and a top-ten list from them are shown.</li>
-      <li class="lang-pl"><strong>Warunków użycia dwóch źródeł.</strong> Licencje plików Global Forest Watch i GFZ GravIS nie zostały potwierdzone, dlatego pokazane są z nich tylko sumy światowe, sumy dla lądolodów i lista dziesięciu krajów.</li>
+      <li class="lang-en"><strong>Reuse terms for two sources.</strong> The licences of the Global Forest Watch and GFZ GravIS files were not confirmed, so only world totals, ice-sheet totals and two short country lists from them are shown.</li>
+      <li class="lang-pl"><strong>Warunków użycia dwóch źródeł.</strong> Licencje plików Global Forest Watch i GFZ GravIS nie zostały potwierdzone, dlatego pokazane są z nich tylko sumy światowe, sumy dla lądolodów i dwie krótkie listy krajów.</li>
     </ul>
 
     <h3 style="margin-top:30px"><span class="lang-en">Corrected</span><span class="lang-pl">Poprawiono</span></h3>
@@ -670,6 +763,11 @@
       <li>FAO: Global Forest Resources Assessment 2025 and FAOSTAT Forestry (CC BY 4.0, FAO database terms)</li>
       <li>Global Forest Watch / University of Maryland GLAD: tree-cover loss and its causes (licence not confirmed)</li>
       <li>Duveiller, Hooker &amp; Cescatti 2018, Scientific Data: local surface temperature (CC0)</li>
+      <li>NASA / USGS: MODIS Aqua land surface temperature MYD11A2 v061, 2019, read from Microsoft Planetary Computer (no restrictions on reuse)</li>
+      <li>European Commission, Joint Research Centre: GHSL built-up area, building volume, population and settlement grids, R2023A (CC BY 4.0)</li>
+      <li>NOAA GHCN-Daily: weather stations, 2018–2020 (US public domain)</li>
+      <li>Copernicus DEM GLO-90: land height (free licence, © DLR and Airbus, provided under COPERNICUS by the European Union and ESA)</li>
+      <li>Natural Earth: borders and city names (public domain)</li>
       <li>NSIDC Sea Ice Index v4, data set G02135 (citation required)</li>
       <li>Permanent Service for Mean Sea Level: tide gauges (citation requested)</li>
       <li>NOAA Laboratory for Satellite Altimetry: global mean sea level (US public domain)</li>
@@ -706,7 +804,7 @@
 <script src="../assets/js/lang.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha384-bs/nf9FbdNouRbMiFcrcZfLXYPKiPaGVGplVbv7dLGECccEXDW+S3zjqSKR5ZEaD" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="../assets/js/chart-guard.js"></script>
-<script src="../assets/js/research-data.js?v=4"></script>
-<script src="../assets/js/research-dashboard.js?v=3"></script>
+<script src="../assets/js/research-data.js?v=5"></script>
+<script src="../assets/js/research-dashboard.js?v=4"></script>
 </body>
 </html>
