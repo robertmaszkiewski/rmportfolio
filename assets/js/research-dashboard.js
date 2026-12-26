@@ -43,7 +43,9 @@
       st: { alt: "Alert, Canada 82°N", ljo: "La Jolla, California 33°N", mlo: "Mauna Loa, Hawaii 20°N", cgo: "Cape Grim, Tasmania 41°S", spo: "South Pole 90°S" },
       regions: { "Africa": "Africa", "Asia": "Asia", "Europe": "Europe (with Russia)", "North and Central America": "North and Central America", "Oceania": "Oceania", "South America": "South America" },
       index1990: "forest area, 1990 = 100", natural: "Natural forest", planted: "Planted forest", since1990: "change since 1990, million ha",
-      drv: { fire: "Wildfire", logging: "Logging", agri: "Permanent agriculture", shifting: "Shifting cultivation", other: "Other" },
+      drv: { fire: "Wildfire", logging: "Logging", agri: "Permanent agriculture", shifting: "Shifting cultivation", other: "Other",
+        permanent: "Permanent conversion", natural: "Other natural" },
+      early: "2001–2010", late: "2016–2025",
       netYr: "net change 2015–2025, million ha a year", losing: "Losing forest", gaining: "Gaining forest",
       lossMha: "tree-cover loss 2001–2025, million ha", ofCover: "of the tree cover it had in 2000",
       xForest: "forest area change 1990–2025, %", yWarm: "warming 1990–2025, °C per decade",
@@ -86,7 +88,9 @@
       st: { alt: "Alert, Kanada 82°N", ljo: "La Jolla, Kalifornia 33°N", mlo: "Mauna Loa, Hawaje 20°N", cgo: "Cape Grim, Tasmania 41°S", spo: "Biegun Południowy 90°S" },
       regions: { "Africa": "Afryka", "Asia": "Azja", "Europe": "Europa (z Rosją)", "North and Central America": "Ameryka Płn. i Środkowa", "Oceania": "Oceania", "South America": "Ameryka Południowa" },
       index1990: "powierzchnia lasów, 1990 = 100", natural: "Las naturalny", planted: "Las sadzony", since1990: "zmiana od 1990, mln ha",
-      drv: { fire: "Pożary", logging: "Pozyskanie drewna", agri: "Trwałe rolnictwo", shifting: "Rolnictwo żarowe", other: "Inne" },
+      drv: { fire: "Pożary", logging: "Pozyskanie drewna", agri: "Trwałe rolnictwo", shifting: "Rolnictwo żarowe", other: "Inne",
+        permanent: "Trwałe wylesianie", natural: "Inne naturalne" },
+      early: "2001–2010", late: "2016–2025",
       netYr: "zmiana netto 2015–2025, mln ha rocznie", losing: "Tracą las", gaining: "Zyskują las",
       lossMha: "utrata koron drzew 2001–2025, mln ha", ofCover: "pokrywy drzew z roku 2000",
       xForest: "zmiana powierzchni lasów 1990–2025, %", yWarm: "ocieplenie 1990–2025, °C na dekadę",
@@ -342,6 +346,15 @@
       options: { responsive: true, maintainAspectRatio: false, interaction: INDEX,
         plugins: { legend: legendTop(), tooltip: tipCat(T.mha, 1) },
         scales: { x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: n } }, y: yAxis(T.mhaYr, { stacked: true }) } } });
+
+    mk("cLossRise", { type: "bar",
+      data: { labels: F.rise.map(function (r) { return T.drv[r[0] === "other" ? "natural" : r[0]]; }), datasets: [
+        { label: T.early, data: F.rise.map(function (r) { return r[1]; }), backgroundColor: SLATE, borderRadius: 3 },
+        { label: T.late, data: F.rise.map(function (r) { return r[2]; }), backgroundColor: RED, borderRadius: 3 }
+      ] },
+      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, interaction: { mode: "index", axis: "y", intersect: false },
+        plugins: { legend: legendTop(), tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + f(c.parsed.x, 1) + " " + T.mhaYr; } } } },
+        scales: { x: yAxis(T.mhaYr, { min: 0 }), y: { grid: { display: false }, ticks: { autoSkip: false } } } } });
 
     var rows = F.gainers.concat(F.losers.slice().reverse());
     mk("cNetChange", { type: "bar",
